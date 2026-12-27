@@ -1,0 +1,3104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>武林客栈 · 跑团Replay文游</title>
+<style>
+/* ================= 基础与全屏锁定 ================= */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  position:fixed;inset:0;width:100%;height:100%;height:100dvh;
+  overflow:hidden;margin:0;padding:0;
+}
+body{
+  font-family:"Kaiti SC","STKaiti","KaiTi","楷体","Songti SC","SimSun",serif;
+  background:#080b18;color:#ece4d2;-webkit-font-smoothing:antialiased;
+  user-select:none;
+}
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit;user-select:text}
+
+#app{position:fixed;inset:0;width:100%;height:100%;height:100dvh;overflow:hidden}
+.screen{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;display:none}
+.screen.active{display:flex !important}
+.screen:not(.active){display:none !important}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:#12101a}
+::-webkit-scrollbar-thumb{background:#3d3444;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#5c4d66}
+
+/* ================= 封面 ================= */
+#cover{flex-direction:column;align-items:center;justify-content:center}
+#cover .bg-layer{
+  position:absolute;inset:0;width:100%;height:100%;
+  background-color:#b52a20;background-size:cover;background-position:center;
+}
+#cover .bg-default-svg{
+  position:absolute;inset:0;width:100%;height:100%;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1200' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='red' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d44836'/%3E%3Cstop offset='0.6' stop-color='%23bc2d21'/%3E%3Cstop offset='1' stop-color='%239e2018'/%3E%3C/linearGradient%3E%3ClinearGradient id='blue' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23102252'/%3E%3Cstop offset='1' stop-color='%23060c20'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1000' height='1200' fill='url(%23red)'/%3E%3Cpath d='M0 560 Q260 610 520 585 T1000 500 L1000 1200 L0 1200 Z' fill='url(%23blue)'/%3E%3Ccircle cx='745' cy='845' r='26' fill='%23db3524'/%3E%3Cg fill='%23d93824' opacity='0.88'%3E%3Ccircle cx='540' cy='590' r='16'/%3E%3Ccircle cx='490' cy='612' r='10'/%3E%3Ccircle cx='620' cy='610' r='12'/%3E%3Ccircle cx='705' cy='570' r='18'/%3E%3Ccircle cx='765' cy='608' r='15'/%3E%3Ccircle cx='818' cy='560' r='11'/%3E%3Ccircle cx='866' cy='582' r='20'/%3E%3Ccircle cx='912' cy='530' r='14'/%3E%3Ccircle cx='890' cy='640' r='9'/%3E%3Ccircle cx='430' cy='640' r='8'/%3E%3C/g%3E%3Cg fill='%23e8e0ce' opacity='0.92'%3E%3Cpath d='M110 80 Q190 130 250 95 Q180 165 110 80Z'/%3E%3Cpath d='M200 40 Q285 110 355 85 Q270 150 200 40Z'/%3E%3Cpath d='M290 120 Q390 180 455 145 Q365 225 290 120Z'/%3E%3Cpath d='M70 190 Q165 250 220 215 Q140 290 70 190Z'/%3E%3Cpath d='M150 270 Q260 330 325 290 Q235 370 150 270Z'/%3E%3Cpath d='M240 340 Q350 400 420 360 Q330 440 240 340Z'/%3E%3Cpath d='M90 410 Q200 470 265 435 Q175 510 90 410Z'/%3E%3Cpath d='M190 490 Q310 550 380 515 Q290 595 190 490Z'/%3E%3Cpath d='M140 690 Q255 755 325 720 Q235 800 140 690Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:cover;background-position:center;
+}
+#cover.has-custom-bg .bg-default-svg{display:none}
+#cover .vignette{
+  position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 48%, transparent 30%, rgba(5,6,12,.62) 100%);
+}
+.cover-inner{position:relative;z-index:3;text-align:center;padding:0 24px;max-width:100%}
+.seal{
+  position:absolute;top:4px;right:-64px;width:52px;height:52px;
+  border:2px solid #ece4d2;color:#ece4d2;background:rgba(140,20,15,.55);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;letter-spacing:3px;writing-mode:vertical-rl;
+  transform:rotate(-6deg);box-shadow:0 0 22px rgba(0,0,0,.45);
+}
+.cover-title{
+  font-size:clamp(44px,9vw,110px);font-weight:normal;letter-spacing:.18em;
+  color:#f4ecd8;text-indent:.18em;
+  text-shadow:0 4px 40px rgba(0,0,0,.7), 0 0 2px rgba(255,255,255,.5);
+}
+.cover-line{width:min(500px,72vw);height:1px;margin:22px auto 16px;background:linear-gradient(90deg,transparent,#ece4d2,transparent)}
+.cover-sub{color:#e2d6bc;letter-spacing:.42em;font-size:15px;text-indent:.42em;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.cover-btns{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-top:40px}
+.btn{
+  padding:13px 42px;font-size:17px;letter-spacing:.3em;text-indent:.3em;
+  color:#f4ecd8;border:1px solid #ece4d2;border-radius:2px;
+  background:linear-gradient(180deg, rgba(180,40,30,.82), rgba(100,18,14,.88));
+  box-shadow:0 6px 24px rgba(0,0,0,.55);transition:.26s;
+}
+.btn:hover{
+  background:linear-gradient(180deg, rgba(215,65,50,.92), rgba(140,28,22,.95));
+  box-shadow:0 0 28px rgba(236,228,210,.45);transform:translateY(-2px);
+}
+.btn.ghost{border-color:rgba(236,228,210,.55);color:#e6dcc6;background:linear-gradient(180deg, rgba(12,24,58,.8), rgba(6,12,30,.88))}
+.btn.ghost:hover{border-color:#ece4d2;color:#fff}
+.cover-tip{margin-top:30px;color:#d6c9b0;font-size:12px;letter-spacing:.12em;text-shadow:0 2px 10px #000}
+
+/* ================= 游戏 ================= */
+#game{flex-direction:column;align-items:center;justify-content:flex-end;background:#081230}
+.game-bg{
+  position:absolute;inset:0;width:100%;height:100%;
+  background-size:cover;background-position:center;background-color:#081230;z-index:0;
+}
+.game-bg.default-bg{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1300' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='r2' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d83827'/%3E%3Cstop offset='1' stop-color='%23c22b1e'/%3E%3C/linearGradient%3E%3ClinearGradient id='b2' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%230b1c4a'/%3E%3Cstop offset='1' stop-color='%23050c24'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1000' height='560' fill='url(%23r2)'/%3E%3Crect y='560' width='1000' height='740' fill='url(%23b2)'/%3E%3Crect x='830' y='0' width='170' height='1300' fill='%23e9e2d2'/%3E%3Cpath d='M830 0 L1000 0 L1000 1300 L830 1300 Z' fill='%238e99b8' opacity='0.25'/%3E%3Cg stroke='%23162246' stroke-width='5' opacity='0.75'%3E%3Cline x1='875' y1='0' x2='875' y2='1300'/%3E%3Cline x1='950' y1='0' x2='950' y2='1300'/%3E%3Cline x1='830' y1='760' x2='1000' y2='760'/%3E%3Cline x1='830' y1='1080' x2='1000' y2='1080'/%3E%3C/g%3E%3Cg fill='%23d83424'%3E%3Ccircle cx='535' cy='935' r='44'/%3E%3Ccircle cx='352' cy='1070' r='24'/%3E%3C/g%3E%3Cg fill='%23d83424' opacity='0.88'%3E%3Ccircle cx='560' cy='680' r='20'/%3E%3Ccircle cx='620' cy='720' r='14'/%3E%3Ccircle cx='680' cy='695' r='22'/%3E%3Ccircle cx='735' cy='740' r='16'/%3E%3Ccircle cx='775' cy='690' r='19'/%3E%3Ccircle cx='815' cy='735' r='15'/%3E%3C/g%3E%3Cg fill='%23ece4d2' opacity='0.92'%3E%3Cpath d='M780 120 Q690 170 620 130 Q710 215 780 120Z'/%3E%3Cpath d='M850 190 Q750 245 675 200 Q770 295 850 190Z'/%3E%3Cpath d='M720 290 Q620 350 555 305 Q645 395 720 290Z'/%3E%3Cpath d='M880 310 Q780 370 705 325 Q795 420 880 310Z'/%3E%3Cpath d='M760 430 Q660 490 590 445 Q680 535 760 430Z'/%3E%3Cpath d='M890 480 Q790 540 720 495 Q810 590 890 480Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+.game-bg.custom-bg{background-image:none}
+.game-bg::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 42%, transparent 35%, rgba(4,8,20,.62) 100%);
+}
+
+/* 立绘层（支持 --p-global 全局倍率 与 --p-char 单角色倍率） */
+.portrait-layer{
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:2;overflow:hidden;
+}
+.portrait{
+  position:absolute;bottom:0;
+  height:calc(74% * var(--p-global,1) * var(--p-char,1));
+  max-height:calc(80vh * var(--p-global,1) * var(--p-char,1));
+  opacity:0;animation:pFade .45s ease forwards;
+}
+.portrait.pos-left{left:3%}
+.portrait.pos-right{right:3%}
+.portrait.pos-center{left:50%;animation:pFadeC .45s ease forwards}
+@keyframes pFade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pFadeC{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+.portrait img{height:100%;max-width:46vw;object-fit:contain;display:block;filter:drop-shadow(0 6px 28px rgba(0,0,0,.85))}
+
+/* 章节标题弹窗 */
+#titleOverlay{
+  position:absolute;inset:0;width:100%;height:100%;
+  z-index:30;display:none;align-items:center;justify-content:center;
+  background:#0a0d1c;cursor:pointer;overflow:hidden;
+}
+#titleOverlay.show{display:flex;animation:titleIn .42s ease forwards}
+#titleOverlay.hide{display:flex;animation:titleOut .34s ease forwards}
+@keyframes titleIn{from{opacity:0}to{opacity:1}}
+@keyframes titleOut{from{opacity:1}to{opacity:0}}
+.title-bg{position:absolute;inset:0;width:100%;height:100%;background-size:cover;background-position:center}
+.title-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.24) 0%, rgba(4,7,16,.78) 100%)}
+.title-content{position:relative;z-index:2;text-align:center;padding:0 24px;max-width:100%}
+.title-seal{
+  display:inline-block;border:2px solid #d83424;color:#ff9588;
+  background:rgba(20,6,6,.55);font-size:14px;letter-spacing:.25em;
+  padding:4px 14px;margin-bottom:18px;transform:rotate(-3deg);
+}
+.title-main{
+  font-size:clamp(32px,6.5vw,76px);letter-spacing:.2em;text-indent:.2em;
+  color:#f6eed9;text-shadow:0 6px 36px rgba(0,0,0,.85);line-height:1.35;
+}
+.title-divider{width:min(360px,60vw);height:1px;margin:18px auto 12px;background:linear-gradient(90deg,transparent,#ece4d2,transparent)}
+.title-sub{color:#dcd0b8;font-size:clamp(13px,1.7vw,18px);letter-spacing:.26em;text-indent:.26em}
+.title-skip{margin-top:34px;font-size:12px;color:rgba(236,228,210,.68);letter-spacing:.24em;animation:blink 1.4s ease-in-out infinite}
+
+/* 顶部栏 */
+.game-top-bar{
+  position:absolute;top:14px;left:18px;right:18px;z-index:10;
+  display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;
+  pointer-events:none;
+}
+.game-top-bar > *{pointer-events:auto}
+.game-menu{
+  background:rgba(8,14,34,.74);border:1px solid rgba(236,228,210,.45);
+  color:#ece4d2;padding:7px 14px;font-size:13px;letter-spacing:.1em;border-radius:2px;transition:.2s;
+}
+.game-menu:hover{background:rgba(190,50,38,.82);border-color:#ece4d2;color:#fff}
+.bgm-bar{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(8,14,34,.74);border:1px solid rgba(236,228,210,.32);
+  padding:5px 10px;border-radius:2px;color:#ece4d2;font-size:12px;
+  max-width:min(420px,64vw);
+}
+.bgm-bar button{background:none;border:none;color:#ece4d2;font-size:13px;padding:0 4px}
+.bgm-bar button:hover{color:#ff8a7a}
+.bgm-bar input[type=range]{width:58px;accent-color:#d83424}
+#bgmName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px;color:#e6dcc6}
+
+/* 底部对话区 */
+.game-bottom{
+  position:absolute;left:50%;bottom:2.6vh;transform:translateX(-50%);
+  width:min(1080px,92vw);z-index:6;
+  display:flex;flex-direction:column;gap:12px;
+  pointer-events:none;overflow:visible;
+}
+.choices{
+  display:flex;flex-direction:column;gap:8px;
+  width:min(640px,100%);margin:0 auto;
+  max-height:38vh;overflow-y:auto;padding:2px;
+  pointer-events:auto;
+}
+.choice{
+  padding:12px 20px;background:rgba(236,228,210,.95);border:1px solid #8a7a55;
+  color:#241a14;font-size:16px;letter-spacing:.08em;text-align:center;border-radius:2px;
+  transition:.2s;box-shadow:0 4px 18px rgba(0,0,0,.55);
+  animation:cFade .3s ease backwards;flex-shrink:0;
+}
+.choice:hover{background:#fff8e6;border-color:#d83424;transform:translateY(-2px);box-shadow:0 6px 26px rgba(216,52,36,.45)}
+@keyframes cFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.dialogue-wrap{position:relative;width:100%;overflow:visible;padding-top:18px}
+.dialogue{
+  position:relative;background:rgba(236,228,210,.96);
+  border:1px solid #8a7a55;border-radius:2px;
+  padding:24px 32px 20px;min-height:136px;max-height:34vh;
+  overflow-y:auto;cursor:pointer;pointer-events:auto;
+  box-shadow:0 0 0 5px rgba(6,12,32,.65), 0 14px 44px rgba(0,0,0,.7),
+             inset 0 0 70px rgba(178,155,112,.4);
+}
+.dialogue::before{content:'';position:absolute;inset:6px;border:1px solid rgba(138,122,85,.42);pointer-events:none}
+.speaker{
+  position:absolute;top:0;left:26px;z-index:20;
+  background:linear-gradient(180deg,#c93123,#7a1812);
+  border:1px solid #ece4d2;color:#fff5df;
+  padding:6px 22px;font-size:16px;line-height:1.25;letter-spacing:.18em;
+  box-shadow:0 5px 18px rgba(0,0,0,.65);
+  white-space:nowrap;max-width:calc(100% - 52px);
+  overflow:hidden;text-overflow:ellipsis;
+}
+.dialogue-text{
+  font-size:clamp(16px,1.45vw,19px);line-height:2;color:#221912;
+  white-space:pre-wrap;word-break:break-word;min-height:2em;
+}
+.continue-hint{
+  position:absolute;right:28px;bottom:12px;font-size:12px;color:#a82218;
+  letter-spacing:.2em;animation:blink 1.4s ease-in-out infinite;display:none;
+}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+#bgmAudio{position:absolute;width:0;height:0;opacity:0;pointer-events:none;left:-9999px}
+
+/* ================= 编辑器 ================= */
+#editor{flex-direction:column;background:#100f17;overflow:hidden}
+.editor-top{
+  display:flex;align-items:center;gap:8px;padding:10px 16px;flex-wrap:wrap;
+  background:linear-gradient(180deg,#1c1926,#14121d);
+  border-bottom:1px solid #353044;flex-shrink:0;
+}
+.spacer{flex:1}
+.tbtn{
+  background:transparent;border:1px solid #46405a;color:#cfc4b4;
+  padding:7px 14px;font-size:13px;letter-spacing:.08em;transition:.2s;border-radius:2px;
+}
+.tbtn:hover{background:rgba(216,52,36,.22);border-color:#d83424;color:#fff}
+.tbtn.primary{background:linear-gradient(180deg,#c93123,#8f1e15);border-color:#ece4d2;color:#fff5df}
+.tbtn.primary:hover{background:linear-gradient(180deg,#e24332,#a82319)}
+.tbtn.danger:hover{background:rgba(200,35,25,.34);border-color:#d83424;color:#ffd6d0}
+.tbtn:disabled{opacity:.45;cursor:default}
+.tbtn.small{padding:6px 12px;font-size:12px}
+
+.editor-body{flex:1;display:flex;overflow:hidden;min-height:0}
+.node-list{
+  width:252px;flex-shrink:0;border-right:1px solid #353044;
+  background:#0c0b12;overflow-y:auto;padding:12px;
+}
+.global-item{
+  padding:11px 12px;border:1px solid #4a3a2a;margin-bottom:12px;
+  border-radius:2px;cursor:pointer;transition:.18s;
+  background:linear-gradient(180deg,#231a14,#17120e);
+  color:#f0b84c;font-size:13px;letter-spacing:.08em;line-height:1.5;
+}
+.global-item:hover{border-color:#d83424}
+.global-item.active{border-color:#d83424;box-shadow:inset 3px 0 0 #d83424;background:#2a1914}
+
+.node-item{
+  padding:10px 12px;border:1px solid #282436;margin-bottom:8px;
+  border-radius:2px;cursor:pointer;transition:.18s;background:#13111c;
+}
+.node-item:hover{border-color:#46405a;background:#1a1726}
+.node-item.active{border-color:#d83424;background:#24151c;box-shadow:inset 3px 0 0 #d83424}
+.ni-id{font-size:13px;color:#e87a6c;letter-spacing:.08em;margin-bottom:4px}
+.ni-id .star{color:#f0b84c}
+.ni-pre{font-size:12px;color:#827896;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.editor-panel{flex:1;overflow-y:auto;padding:22px 28px;min-width:0}
+#formWrap,#globalWrap{max-width:860px;margin:0 auto}
+.panel-head{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid #282436;
+}
+.panel-head > span:first-child{font-size:15px;color:#a898b8;letter-spacing:.1em}
+.panel-head b{color:#ff8a7a}
+
+.section-card{
+  background:#15131f;border:1px solid #2b263b;border-radius:3px;
+  padding:16px;margin-bottom:16px;
+}
+.section-title{
+  font-size:13px;color:#f0b84c;letter-spacing:.12em;margin-bottom:12px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.field > label{display:block;font-size:12px;color:#988cb0;letter-spacing:.1em;margin-bottom:6px}
+.field input[type=text], .field textarea, .field select{
+  width:100%;background:#0b0a11;border:1px solid #353044;color:#ece4d2;
+  padding:10px 12px;font-size:14px;border-radius:2px;outline:none;transition:.2s;
+}
+.field input[type=text]:focus, .field textarea:focus, .field select:focus{
+  border-color:#d83424;box-shadow:0 0 0 2px rgba(216,52,36,.18);
+}
+.field textarea{min-height:150px;resize:vertical;line-height:1.9}
+
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.row .row-url, .row .row-text, .row .row-name{flex:1;min-width:0}
+.row .row-name{max-width:160px}
+.row select{
+  width:auto;min-width:96px;background:#0b0a11;border:1px solid #353044;
+  color:#ece4d2;padding:9px 8px;font-size:13px;border-radius:2px;outline:none;
+}
+.row select:focus{border-color:#d83424}
+.row select.char-pos{min-width:68px;width:68px;padding:8px 4px;font-size:13px}
+
+/* 角色立绘大小输入 */
+.row .char-scale{
+  width:64px;flex-shrink:0;background:#0b0a11;border:1px solid #353044;
+  color:#ece4d2;padding:8px 6px;font-size:13px;border-radius:2px;outline:none;
+}
+.row .char-scale:focus{border-color:#d83424;box-shadow:0 0 0 2px rgba(216,52,36,.18)}
+
+.file-btn{
+  display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;
+  padding:9px 13px;background:#1d1a2b;border:1px solid #46405a;
+  color:#d6c9b8;font-size:12px;border-radius:2px;transition:.2s;cursor:pointer;
+}
+.file-btn:hover{background:rgba(216,52,36,.22);border-color:#d83424;color:#fff}
+
+.icon-btn{
+  width:34px;height:34px;flex-shrink:0;background:#1d1a2b;border:1px solid #46405a;
+  color:#a898b8;border-radius:2px;font-size:13px;transition:.2s;
+}
+.icon-btn:hover{background:rgba(200,35,25,.34);border-color:#d83424;color:#ffd6d0}
+
+.bg-preview{
+  width:100%;max-width:420px;height:110px;object-fit:cover;
+  border:1px solid #353044;border-radius:2px;display:flex;align-items:center;justify-content:center;
+  margin-bottom:8px;background:#0b0a11 center/cover no-repeat;
+  color:#7a6f92;font-size:12px;
+}
+.p-thumb{
+  width:40px;height:40px;object-fit:cover;border-radius:2px;
+  border:1px solid #46405a;background:#0b0a11;flex-shrink:0;
+}
+.hint-text{font-size:12px;color:#7a6f92;margin-top:4px;line-height:1.65}
+.check-line{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:#ece4d2;cursor:pointer;line-height:1.6}
+.check-line input{accent-color:#d83424;width:16px;height:16px;margin-top:2px;flex-shrink:0}
+
+.mode-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.mode-chip{
+  padding:7px 14px;border:1px solid #46405a;background:#0b0a11;color:#cfc4b4;
+  font-size:12px;border-radius:2px;cursor:pointer;transition:.2s;
+}
+.mode-chip.active{border-color:#d83424;background:#2c1717;color:#fff}
+
+.cast-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.cast-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#1b1728;border:1px solid #46405a;border-radius:2px;
+  padding:5px 8px;font-size:12px;color:#ece4d2;
+}
+.cast-chip img{width:26px;height:26px;object-fit:cover;border-radius:2px;border:1px solid #353044}
+.cast-chip select{
+  width:auto;padding:3px 4px;font-size:11px;background:#0b0a11;border:1px solid #353044;color:#ece4d2;border-radius:2px;
+}
+.cast-chip button{background:none;border:none;color:#a898b8;font-size:12px;cursor:pointer}
+.cast-chip button:hover{color:#ff9588}
+.quick-line{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+
+/* ================= Toast ================= */
+#toast{
+  position:fixed;left:50%;bottom:36px;transform:translate(-50%,16px);
+  background:rgba(18,16,26,.96);border:1px solid #ece4d2;color:#ece4d2;
+  padding:10px 22px;font-size:14px;border-radius:2px;z-index:999;
+  opacity:0;pointer-events:none;transition:.3s;letter-spacing:.08em;
+  max-width:82vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:820px){
+  .seal{display:none}
+  .node-list{width:140px}
+  .editor-panel{padding:14px}
+  .dialogue{padding:20px 16px 18px;max-height:30vh}
+  .speaker{left:16px;padding:5px 16px;font-size:14px}
+  .dialogue-wrap{padding-top:16px}
+  .game-bottom{bottom:2vh;width:94vw}
+  .row{flex-wrap:wrap}
+  .row .row-url,.row .row-text,.row .row-name{flex:1 1 100%}
+  .cover-title{letter-spacing:.1em}
+  .portrait{
+    height:calc(62% * var(--p-global,1) * var(--p-char,1));
+    max-height:calc(66vh * var(--p-global,1) * var(--p-char,1));
+  }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ 封面 ============ -->
+  <section class="screen active" id="cover">
+    <div class="bg-layer" id="coverBgLayer"></div>
+    <div class="bg-default-svg"></div>
+    <div class="vignette"></div>
+    <div class="cover-inner">
+      <div class="seal">江湖</div>
+      <h1 class="cover-title" id="coverTitle">武林客栈</h1>
+      <div class="cover-line"></div>
+      <p class="cover-sub">跑团Replay · 文游版</p>
+      <div class="cover-btns">
+        <button class="btn" id="btnStart">开始游戏</button>
+        <button class="btn ghost" id="btnEdit">编辑剧本</button>
+      </div>
+      <p class="cover-tip">支持每句台词自动切换立绘 · 角色库一次上传 · 立绘大小可调 · BGM轮播</p>
+    </div>
+  </section>
+
+  <!-- ============ 游戏 ============ -->
+  <section class="screen" id="game">
+    <div class="game-bg default-bg" id="gameBg"></div>
+    <div class="portrait-layer" id="portraitLayer"></div>
+
+    <div id="titleOverlay">
+      <div class="title-bg" id="titleBg"></div>
+      <div class="title-content">
+        <div class="title-seal">章节</div>
+        <div class="title-main" id="titleMain"></div>
+        <div class="title-divider" id="titleDivider"></div>
+        <div class="title-sub" id="titleSub"></div>
+        <div class="title-skip">点击任意处进入</div>
+      </div>
+    </div>
+
+    <div class="game-top-bar">
+      <button class="game-menu" id="btnBackCover">← 返回封面</button>
+      <div class="bgm-bar" id="bgmBar" style="display:none">
+        <button id="btnBgmToggle" title="播放/暂停">❚❚</button>
+        <button id="btnBgmNext" title="下一首">⏭</button>
+        <span id="bgmName">BGM</span>
+        <input type="range" id="bgmVol" min="0" max="1" step="0.05" value="0.7">
+      </div>
+    </div>
+
+    <div class="game-bottom">
+      <div class="choices" id="choices" style="display:none"></div>
+      <div class="dialogue-wrap">
+        <div class="speaker" id="speaker" style="display:none"></div>
+        <div class="dialogue" id="dialogue">
+          <div class="dialogue-text" id="dialogueText"></div>
+          <div class="continue-hint" id="continueHint">▼ 点击继续</div>
+        </div>
+      </div>
+    </div>
+
+    <audio id="bgmAudio"></audio>
+  </section>
+
+  <!-- ============ 编辑器 ============ -->
+  <section class="screen" id="editor">
+    <div class="editor-top">
+      <span class="spacer"></span>
+      <button class="tbtn primary" id="btnExportHtml">📤 导出可分享游戏(HTML)</button>
+      <button class="tbtn" id="btnPreview">▶ 试玩</button>
+      <button class="tbtn" id="btnImport">导入剧本</button>
+      <button class="tbtn" id="btnExport">导出备份(JSON)</button>
+      <button class="tbtn" id="btnBackCover2">返回封面</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+
+    <div class="editor-body">
+      <div class="node-list" id="nodeList"></div>
+
+      <div class="editor-panel">
+        <div id="globalWrap" style="display:none">
+          <div class="panel-head">
+            <span>全局设置 · <b>封面 / 底图 / 立绘库 / BGM轮播</b></span>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">📖 作品名称</div>
+            <div class="field">
+              <label>封面显示的作品标题</label>
+              <input type="text" id="edTitle" placeholder="例：武林客栈">
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">🖼 封面背景图</div>
+            <div class="bg-preview" id="gCoverPrev">当前使用内置图1红竹默认封面</div>
+            <div class="field">
+              <label>图片链接 或 本地上传（留空使用内置图1默认）</label>
+              <div class="row">
+                <input type="text" id="gCoverUrl" placeholder="https://... 或上传本地封面图">
+                <label class="file-btn">上传封面<input type="file" id="gCoverFile" accept="image/*" hidden></label>
+                <button class="tbtn small" id="gCoverClear">恢复默认</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">🖼 进入游戏后的默认背景图</div>
+            <div class="bg-preview" id="gDefaultPrev">当前使用内置图2默认进入底图</div>
+            <div class="field">
+              <label>场景未单独设置背景时使用（留空使用内置图2默认）</label>
+              <div class="row">
+                <input type="text" id="gDefaultUrl" placeholder="https://... 或上传本地默认底图">
+                <label class="file-btn">上传底图<input type="file" id="gDefaultFile" accept="image/*" hidden></label>
+                <button class="tbtn small" id="gDefaultClear">恢复默认</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">🖼 章节标题弹窗默认背景图</div>
+            <div class="bg-preview" id="gTitlePrev">未设置（留空则跟随场景背景/默认底图）</div>
+            <div class="field">
+              <label>场景未单独设置标题弹窗背景时使用</label>
+              <div class="row">
+                <input type="text" id="gTitleUrl" placeholder="https://... 或上传标题弹窗默认底图">
+                <label class="file-btn">上传图<input type="file" id="gTitleFile" accept="image/*" hidden></label>
+                <button class="tbtn small" id="gTitleClear">清除</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ★ 新增：全局立绘显示大小 -->
+          <div class="section-card">
+            <div class="section-title">
+              <span>📐 立绘显示大小</span>
+              <span id="gPortraitScaleVal" style="color:#e87a6c;font-size:13px">100%</span>
+            </div>
+            <div class="field">
+              <input type="range" id="gPortraitScale" min="40" max="160" step="5" value="100"
+                     style="width:100%;accent-color:#d83424">
+              <div class="hint-text">调整全体立绘的显示大小（40%～160%）。单个角色可在下方角色库里单独微调，最终大小 = 全局 × 角色。</div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">
+              <span>🧍 全局角色立绘库（上传一次，各句台词可直接切换）</span>
+              <button class="tbtn small" id="addChar">＋ 添加角色</button>
+            </div>
+            <div id="charRows"></div>
+            <div class="hint-text">上传立绘并设置「默认站位」和「大小(%)」；在台词里写「角色名：台词」即可每句自动切换为该角色立绘。</div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">🎭 每句台词自动切换立绘</div>
+            <label class="check-line">
+              <input type="checkbox" id="autoSwitchPortrait">
+              <span>开启：每句按说话人自动切换为角色库对应立绘（并替换上一句立绘）</span>
+            </label>
+            <div class="hint-text">
+              台词写「角色名：台词」即可自动切换；指定站位写「角色名@左：台词」；<br>
+              行首可用 [立绘:角色名@右] 强制指定，或 [清立绘] 清空；旁白行默认沿用上一句立绘。
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">
+              <span>🎵 全局 BGM 轮播曲库（多首自动轮流播放）</span>
+              <button class="tbtn small" id="addGlobalBgm">＋ 添加曲目</button>
+            </div>
+            <div class="field">
+              <label>轮播方式</label>
+              <div class="mode-row">
+                <button class="mode-chip" data-mode="seq" id="modeSeq">顺序轮播</button>
+                <button class="mode-chip" data-mode="random" id="modeRandom">随机轮播</button>
+              </div>
+            </div>
+            <div id="globalBgmRows"></div>
+            <div class="hint-text">进入游戏默认按此曲库自动轮播；场景可单独设为静音或单曲覆盖。</div>
+          </div>
+        </div>
+
+        <div id="formWrap">
+          <div class="panel-head">
+            <span>当前场景 <b id="edNodeId"></b></span>
+            <span class="spacer"></span>
+            <button class="tbtn small" id="edRename">重命名</button>
+            <button class="tbtn small" id="edStart">设为起始场景</button>
+            <button class="tbtn small danger" id="edDelete">删除场景</button>
+          </div>
+
+          <div class="quick-line">
+            <button class="tbtn small primary" id="btnNewNextScene">＋ 新建下一场景（自动连好流程）</button>
+            <button class="tbtn small" id="btnDuplicateScene">复制当前场景</button>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">💬 台词正文（跑团 Replay 直接粘贴）</div>
+            <div class="field">
+              <label>默认说话人（选填；正文里写「角色名：台词」会自动逐行切换姓名牌与立绘）</label>
+              <input type="text" id="edSpeaker" placeholder="例：KP（仅当某行没写冒号时作为默认姓名）">
+            </div>
+            <div class="field">
+              <label>剧情台词（每行一句，支持 角色名：台词 自动识别与切立绘）</label>
+              <textarea id="edText" placeholder="例：&#10;KP：夜雨敲打着武林客栈的屋檐。&#10;白衣剑客@左：掌柜的，来一壶烧刀子。&#10;店小二@右：好嘞客官！"></textarea>
+              <div class="hint-text">
+                支持全角「：」或半角「:」；<br>
+                每句写「角色名：台词」会自动切换为该角色立绘（需在全局角色库上传立绘并开启自动切换）；<br>
+                指定站位写「角色名@左：台词」；行首可加 [立绘:角色名@右] 或 [清立绘]；旁白行沿用上一句立绘。
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">🏮 场景切换标题弹窗（留空主标题则不弹）</div>
+            <div class="field">
+              <label>章节主标题（选填，进入本场景时弹出）</label>
+              <input type="text" id="edChapterTitle" placeholder="例：第一章 · 夜雨客栈">
+            </div>
+            <div class="field">
+              <label>副标题（选填）</label>
+              <input type="text" id="edChapterSub" placeholder="例：风起于青萍之末">
+            </div>
+            <div class="field">
+              <label>弹窗专属背景图（选填，留空用全局标题底图 / 本场景背景）</label>
+              <div class="bg-preview" id="edChapterBgPrev">未单独设置弹窗背景</div>
+              <div class="row">
+                <input type="text" id="edChapterBg" placeholder="https://... 或上传弹窗背景图">
+                <label class="file-btn">上传弹窗图<input type="file" id="edChapterBgFile" accept="image/*" hidden></label>
+                <button class="tbtn small" id="edChapterBgClear">清除</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">🖼 场景背景与 BGM</div>
+            <div class="field">
+              <label>本场景背景图（留空使用全局默认底图；可填链接或上传）</label>
+              <div class="bg-preview" id="edBgPrev">留空则使用全局默认底图（图2）</div>
+              <div class="row">
+                <input type="text" id="edBg" placeholder="留空=默认底图；或填图片链接">
+                <label class="file-btn">上传背景<input type="file" id="edBgFile" accept="image/*" hidden></label>
+                <button class="tbtn small" id="edBgClear">恢复默认</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>本场景 BGM</label>
+              <select id="edBgmOverride">
+                <option value="inherit">跟随全局 BGM 轮播</option>
+                <option value="mute">本场景静音</option>
+                <option value="custom">本场景指定单曲</option>
+              </select>
+            </div>
+            <div id="edBgmCustomWrap" style="display:none">
+              <div class="field">
+                <label>指定单曲（链接 或 上传音频）</label>
+                <div class="row">
+                  <input type="text" id="edBgmCustom" placeholder="https://....mp3 或上传音频">
+                  <label class="file-btn">上传音频<input type="file" id="edBgmCustomFile" accept="audio/*" hidden></label>
+                  <button class="tbtn small" id="edBgmCustomClear">清除</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">
+              <span>🧍 场景默认开场立绘（无指定时/旁白开场使用）</span>
+            </div>
+            <div class="row">
+              <select id="castSelect"></select>
+              <select id="castPos">
+                <option value="left">站左</option>
+                <option value="center">站中</option>
+                <option value="right">站右</option>
+              </select>
+              <button class="tbtn small" id="btnAddCast">＋ 添加出场</button>
+            </div>
+            <div class="cast-chips" id="castChips"></div>
+            <div id="extraPortraitsWrap" style="margin-top:10px"></div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">
+              <span>🔀 分支选项（选填，不填则默认线性推进）</span>
+              <button class="tbtn small" id="addChoice">＋ 添加选项</button>
+            </div>
+            <div id="choiceRows"></div>
+            <div class="field" style="margin-top:10px">
+              <label>下一场景（无选项时，播完本场景台词后点击对话框进入）</label>
+              <select id="edNext"></select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="toast"></div>
+</div>
+
+<script>
+/* ==================================================================
+   工具
+================================================================== */
+const $  = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+let toastTimer;
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.classList.remove('show'), 2500);
+}
+
+function showScreen(id){
+  $$('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+}
+
+function readImageFile(file, maxDim = 1600, quality = 0.84, keepAlpha = false){
+  return new Promise((resolve) => {
+    const fr = new FileReader();
+    fr.onerror = () => resolve('');
+    fr.onload = () => {
+      const img = new Image();
+      img.onerror = () => resolve(fr.result);
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        const scale = Math.min(1, maxDim / Math.max(w, h));
+        w = Math.round(w * scale);
+        h = Math.round(h * scale);
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        try{
+          if(keepAlpha){
+            const webp = c.toDataURL('image/webp', 0.86);
+            if(webp.startsWith('data:image/webp')) return resolve(webp);
+            return resolve(c.toDataURL('image/png'));
+          }
+          resolve(c.toDataURL('image/jpeg', quality));
+        }catch(e){
+          resolve(fr.result);
+        }
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+function readAudioFile(file){
+  return new Promise((resolve) => {
+    const fr = new FileReader();
+    fr.onerror = () => resolve('');
+    fr.onload = () => resolve(fr.result);
+    fr.readAsDataURL(file);
+  });
+}
+
+/* ==================================================================
+   数据模型
+================================================================== */
+const LS_KEY = 'wuxia_replay_v4';
+
+function blankNode(){
+  return {
+    speaker: '',
+    text: '',
+    chapterTitle: '',
+    chapterSub: '',
+    chapterBg: '',
+    bg: '',
+    bgmOverride: 'inherit',
+    bgmCustom: '',
+    cast: [],
+    extraPortraits: [],
+    choices: [],
+    next: ''
+  };
+}
+
+function defaultState(){
+  return {
+    title: '武林客栈',
+    coverBg: '',
+    defaultBg: '',
+    titleCardDefaultBg: '',
+    autoSwitchPortrait: true,
+    portraitScale: 1,                       /* ← 全局立绘倍数 */
+    bgmMode: 'seq',
+    bgmList: [],
+    characters: [
+      { id:'c1', name:'白衣剑客', img:'', pos:'left',  scale: 1 },
+      { id:'c2', name:'店小二',   img:'', pos:'right', scale: 1 }
+    ],
+    order: ['n1', 'n2'],
+    start: 'n1',
+    nodes: {
+      n1: {
+        speaker: '',
+        text: 'KP：夜雨敲打着武林客栈的屋檐，客栈内灯火微明。\n白衣剑客@左：掌柜的，来一壶烧刀子。\n店小二@右：好嘞客官！不过今晚这酒，怕是不好喝喽……',
+        chapterTitle: '第一章 · 夜雨客栈',
+        chapterSub: '风起于青萍之末',
+        chapterBg: '',
+        bg: '',
+        bgmOverride: 'inherit',
+        bgmCustom: '',
+        cast: [],
+        extraPortraits: [],
+        choices: [],
+        next: 'n2'
+      },
+      n2: {
+        speaker: '',
+        text: 'KP：门外忽然传来急促的敲门声，雨幕中闪出一道黑影。\n白衣剑客：这么晚了，会是谁？',
+        chapterTitle: '',
+        chapterSub: '',
+        chapterBg: '',
+        bg: '',
+        bgmOverride: 'inherit',
+        bgmCustom: '',
+        cast: [],
+        extraPortraits: [],
+        choices: [],
+        next: ''
+      }
+    }
+  };
+}
+
+let state = defaultState();
+let editingId = '__global__';
+let saveTimer = null;
+
+function normalize(d){
+  if(!d || typeof d !== 'object' || !d.nodes || typeof d.nodes !== 'object') return null;
+
+  const out = {
+    title: d.title || '无名剧本',
+    coverBg: d.coverBg || '',
+    defaultBg: d.defaultBg || '',
+    titleCardDefaultBg: d.titleCardDefaultBg || '',
+    autoSwitchPortrait: d.autoSwitchPortrait !== false,
+    portraitScale: (typeof d.portraitScale === 'number' && d.portraitScale > 0) ? d.portraitScale : 1,
+    bgmMode: d.bgmMode || (d.globalBgmMode === 'random' ? 'random' : 'seq'),
+    bgmList: Array.isArray(d.bgmList) ? d.bgmList : (Array.isArray(d.globalBgmList) ? d.globalBgmList : []),
+    characters: Array.isArray(d.characters) ? d.characters : [],
+    order: Array.isArray(d.order) ? d.order.filter(id => d.nodes[id]) : Object.keys(d.nodes),
+    start: d.start || '',
+    nodes: {}
+  };
+
+  out.bgmList.forEach(x => { x.name = x.name || ''; x.src = x.src || ''; });
+  out.characters.forEach((c, idx) => {
+    if(!c.id) c.id = 'c_' + Date.now() + '_' + idx;
+    c.name = c.name || '角色';
+    c.img = c.img || '';
+    c.pos = (c.pos === 'left' || c.pos === 'right') ? c.pos : 'center';
+    c.scale = (typeof c.scale === 'number' && c.scale > 0) ? c.scale : 1;   /* ← 角色立绘大小 */
+  });
+
+  Object.keys(d.nodes).forEach(id => {
+    const old = d.nodes[id] || {};
+    const n = blankNode();
+
+    n.speaker = old.speaker || '';
+    n.text = old.text || '';
+    n.bg = old.bg || '';
+
+    if(old.titleCard && typeof old.titleCard === 'object'){
+      if(old.titleCard.enabled || old.titleCard.title){
+        n.chapterTitle = old.titleCard.title || '';
+        n.chapterSub = old.titleCard.subtitle || '';
+        n.chapterBg = old.titleCard.bg || '';
+      }
+    }
+    if(old.chapterTitle) n.chapterTitle = old.chapterTitle;
+    if(old.chapterSub) n.chapterSub = old.chapterSub;
+    if(old.chapterBg) n.chapterBg = old.chapterBg;
+
+    if(old.bgmOverride){
+      n.bgmOverride = old.bgmOverride;
+      n.bgmCustom = old.bgmCustom || '';
+    } else if(old.bgmMode === 'mute'){
+      n.bgmOverride = 'mute';
+    } else if(old.bgmMode === 'custom'){
+      n.bgmOverride = 'custom';
+      if(Array.isArray(old.bgmList) && old.bgmList[0] && old.bgmList[0].src){
+        n.bgmCustom = old.bgmList[0].src;
+      } else if(old.bgm){
+        n.bgmCustom = old.bgm;
+      }
+    } else {
+      n.bgmOverride = 'inherit';
+    }
+
+    if(Array.isArray(old.cast)){
+      n.cast = old.cast.map(c => ({ charId: c.charId || '', pos: c.pos || 'center' }));
+    }
+    if(Array.isArray(old.extraPortraits)){
+      n.extraPortraits = old.extraPortraits.map(p => ({
+        img: p.img || '',
+        pos: p.pos || 'center',
+        scale: (typeof p.scale === 'number' && p.scale > 0) ? p.scale : 1
+      }));
+    }
+    if(Array.isArray(old.portraits) && old.portraits.length){
+      old.portraits.forEach(p => {
+        if(p && p.img) n.extraPortraits.push({ img: p.img, pos: p.pos || 'center', scale: 1 });
+      });
+    }
+
+    n.choices = Array.isArray(old.choices) ? old.choices.map(c => ({
+      text: c.text || '',
+      target: c.target || ''
+    })) : [];
+
+    n.next = old.next || '';
+    out.nodes[id] = n;
+  });
+
+  const allIds = Object.keys(out.nodes);
+  if(!out.order.length) out.order = allIds.slice();
+  out.order = out.order.filter(id => out.nodes[id]);
+  allIds.forEach(id => { if(!out.order.includes(id)) out.order.push(id); });
+
+  if(!out.start || !out.nodes[out.start]) out.start = out.order[0] || 'n1';
+  if(!out.order.length){
+    out.nodes.n1 = blankNode();
+    out.order = ['n1'];
+    out.start = 'n1';
+  }
+  return out;
+}
+
+function load(){
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(LS_KEY)); } catch(e){}
+  state = normalize(d) || defaultState();
+}
+
+function save(){
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify(state));
+  }catch(e){
+    toast('本地存储空间已满：建议图片/音频改用链接，或及时导出分享文件。');
+  }
+}
+
+function saveDebounced(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>{
+    save();
+    if($('#editor').classList.contains('active')) renderNodeList();
+  }, 350);
+}
+
+function uid(){
+  let i = 1;
+  while(state.nodes['n' + i]) i++;
+  return 'n' + i;
+}
+
+/* ==================================================================
+   封面渲染
+================================================================== */
+function renderCover(){
+  $('#coverTitle').textContent = state.title || '武林客栈';
+  const cover = $('#cover');
+  if(state.coverBg){
+    cover.classList.add('has-custom-bg');
+    $('#coverBgLayer').style.backgroundImage = `url("${state.coverBg}")`;
+  } else {
+    cover.classList.remove('has-custom-bg');
+    $('#coverBgLayer').style.backgroundImage = '';
+  }
+}
+
+/* ==================================================================
+   台词解析 + 每句立绘切换（含 scale）
+================================================================== */
+function parsePosToken(tok){
+  const t = String(tok || '').trim().toLowerCase();
+  if(t === '左' || t === 'left') return 'left';
+  if(t === '右' || t === 'right') return 'right';
+  if(t === '中' || t === 'center') return 'center';
+  return '';
+}
+
+function parseReplayLines(text, defaultSpeaker){
+  const rawLines = String(text || '').replace(/\r\n/g, '\n').split('\n');
+  const lines = [];
+  let pendingDirectives = [];
+
+  for(const raw of rawLines){
+    let rest = raw.trim();
+    if(!rest) continue;
+
+    const directives = [];
+    while(true){
+      let m = rest.match(/^\s*\[立绘[:：]([^\]]+)\]\s*/);
+      if(m){
+        directives.push(m[1].trim());
+        rest = rest.slice(m[0].length);
+        continue;
+      }
+      m = rest.match(/^\s*\[(清立绘|无立绘|清空立绘)\]\s*/);
+      if(m){
+        directives.push('清空');
+        rest = rest.slice(m[0].length);
+        continue;
+      }
+      break;
+    }
+
+    rest = rest.trim();
+    if(!rest){
+      if(directives.length) pendingDirectives = pendingDirectives.concat(directives);
+      continue;
+    }
+
+    const allDirectives = pendingDirectives.concat(directives);
+    pendingDirectives = [];
+
+    let speaker = (defaultSpeaker || '').trim();
+    let speakerPos = '';
+    let content = rest;
+
+    const m = rest.match(/^([^：:@\n]{1,24})(?:@(左|中|右|left|center|right))?[：:]\s*([\s\S]*)$/);
+    if(m){
+      speaker = m[1].trim();
+      speakerPos = parsePosToken(m[2]);
+      content = m[3];
+    }
+
+    lines.push({
+      speaker,
+      speakerPos,
+      content,
+      directives: allDirectives
+    });
+  }
+
+  if(!lines.length){
+    lines.push({ speaker:(defaultSpeaker || '').trim(), speakerPos:'', content:'', directives:[] });
+  }
+  return lines;
+}
+
+function getCharById(id){
+  return (state.characters || []).find(c => c.id === id) || null;
+}
+
+function getCharByName(name){
+  const s = String(name || '').trim();
+  if(!s) return null;
+  return (state.characters || []).find(c => (c.name || '').trim() === s)
+      || (state.characters || []).find(c => c.id === s)
+      || null;
+}
+
+function parsePortraitToken(token){
+  const raw = String(token || '').trim();
+  if(!raw) return null;
+  const low = raw.toLowerCase();
+  if(low === '清空' || low === '无' || low === 'none' || low === '0' || low === 'clear'){
+    return { clear: true };
+  }
+  let name = raw;
+  let pos = '';
+  const idx = raw.lastIndexOf('@');
+  if(idx > 0){
+    const p = parsePosToken(raw.slice(idx + 1));
+    if(p){
+      pos = p;
+      name = raw.slice(0, idx).trim();
+    }
+  }
+  if(!name) return null;
+  return { name, pos };
+}
+
+function resolvePortraitsForLine(item, prevPortraits){
+  const direct = item.directives || [];
+  if(direct.length){
+    let clearAll = false;
+    const list = [];
+    direct.forEach(tok => {
+      const p = parsePortraitToken(tok);
+      if(!p) return;
+      if(p.clear){ clearAll = true; return; }
+      const ch = getCharByName(p.name);
+      let img = '';
+      let defaultPos = 'center';
+      let scale = 1;
+      if(ch){
+        img = ch.img || '';
+        defaultPos = ch.pos || 'center';
+        scale = ch.scale || 1;
+      } else if(/^(https?:|data:|blob:|\/\/)/i.test(p.name)){
+        img = p.name;
+      }
+      if(!img) return;
+      list.push({ img, pos: p.pos || defaultPos || 'center', scale });
+    });
+    if(list.length) return list;
+    if(clearAll) return [];
+  }
+
+  if(state.autoSwitchPortrait !== false && item.speaker){
+    const ch = getCharByName(item.speaker);
+    if(ch && ch.img){
+      return [{ img: ch.img, pos: item.speakerPos || ch.pos || 'center', scale: ch.scale || 1 }];
+    }
+  }
+
+  return prevPortraits || [];
+}
+
+/* ==================================================================
+   游戏播放
+================================================================== */
+let curNode = null;
+let curLines = [];
+let curLineIdx = 0;
+let typing = false;
+let typeTimer = null;
+let canAdvance = false;
+let returnTo = 'cover';
+
+let lastPortraits = [];
+let lastPortraitKey = '__init__';
+
+let titleHideTimer = null;
+let titleActive = false;
+let pendingAfterTitle = null;
+
+const gameBg        = $('#gameBg');
+const portraitLayer = $('#portraitLayer');
+const speakerEl     = $('#speaker');
+const textEl        = $('#dialogueText');
+const choicesEl     = $('#choices');
+const hintEl        = $('#continueHint');
+const bgmAudio      = $('#bgmAudio');
+const bgmBar        = $('#bgmBar');
+const bgmNameEl     = $('#bgmName');
+const btnBgmToggle  = $('#btnBgmToggle');
+const titleOverlay  = $('#titleOverlay');
+const titleBgEl     = $('#titleBg');
+const titleMainEl   = $('#titleMain');
+const titleSubEl    = $('#titleSub');
+const titleDivider  = $('#titleDivider');
+
+function addPortraitEl(src, pos, scale){
+  const d = document.createElement('div');
+  d.className = 'portrait pos-' + (pos || 'center');
+  if(scale && scale !== 1) d.style.setProperty('--p-char', scale);
+  const img = document.createElement('img');
+  img.src = src;
+  img.alt = '';
+  img.onerror = () => { d.style.display = 'none'; };
+  d.appendChild(img);
+  portraitLayer.appendChild(d);
+}
+
+function renderPortraitList(list, force){
+  portraitLayer.style.setProperty('--p-global', state.portraitScale || 1);
+  const key = (list || []).map(p =>
+    (p.pos || 'center') + '|' + (p.img || '') + '|' + (p.scale || 1)
+  ).join(';;');
+  if(!force && key === lastPortraitKey) return;
+  lastPortraitKey = key;
+  portraitLayer.innerHTML = '';
+  (list || []).forEach(p => {
+    if(p && p.img) addPortraitEl(p.img, p.pos || 'center', p.scale || 1);
+  });
+}
+
+/* BGM 多首轮播 */
+let bgmPlaylist = [];
+let bgmIndex = 0;
+let bgmMode = 'seq';
+let bgmKey = '';
+let bgmAdvancing = false;
+
+bgmAudio.volume = 0.7;
+$('#bgmVol').addEventListener('input', e => {
+  bgmAudio.volume = parseFloat(e.target.value);
+});
+btnBgmToggle.addEventListener('click', () => {
+  if(!bgmPlaylist.length || !bgmAudio.src) return;
+  if(bgmAudio.paused){
+    bgmAudio.play().then(()=> btnBgmToggle.textContent = '❚❚').catch(()=>{});
+  } else {
+    bgmAudio.pause();
+    btnBgmToggle.textContent = '▶';
+  }
+});
+$('#btnBgmNext').addEventListener('click', () => {
+  if(bgmPlaylist.length > 1) playBgmIndex(nextBgmIndex(), true);
+});
+
+function nextBgmIndex(){
+  if(!bgmPlaylist.length) return 0;
+  if(bgmPlaylist.length === 1) return 0;
+  if(bgmMode === 'random'){
+    let n = bgmIndex;
+    while(n === bgmIndex && bgmPlaylist.length > 1){
+      n = Math.floor(Math.random() * bgmPlaylist.length);
+    }
+    return n;
+  }
+  return (bgmIndex + 1) % bgmPlaylist.length;
+}
+
+function updateBgmLabel(){
+  if(!bgmPlaylist.length) return;
+  const item = bgmPlaylist[bgmIndex] || {};
+  const nm = item.name ? item.name : ('曲目 ' + (bgmIndex + 1));
+  bgmNameEl.textContent = `♪ ${nm} (${bgmIndex + 1}/${bgmPlaylist.length})`;
+}
+
+function playBgmIndex(idx, resetSrc){
+  if(!bgmPlaylist.length) return;
+  bgmIndex = idx;
+  bgmAdvancing = false;
+  const item = bgmPlaylist[bgmIndex];
+  if(!item || !item.src){ nextBgmAfterFail(); return; }
+
+  updateBgmLabel();
+  bgmBar.style.display = 'flex';
+
+  if(bgmAudio.dataset.src === item.src && !resetSrc){
+    if(bgmAudio.paused){
+      bgmAudio.play().then(()=> btnBgmToggle.textContent = '❚❚').catch(()=>{
+        btnBgmToggle.textContent = '▶';
+      });
+    }
+    return;
+  }
+
+  bgmAudio.src = item.src;
+  bgmAudio.dataset.src = item.src;
+  bgmAudio.loop = (bgmPlaylist.length === 1);
+  bgmAudio.play().then(()=> btnBgmToggle.textContent = '❚❚').catch(()=>{
+    btnBgmToggle.textContent = '▶';
+  });
+}
+
+function nextBgmAfterFail(){
+  if(bgmPlaylist.length <= 1) return;
+  bgmAdvancing = true;
+  setTimeout(()=>{
+    if(!bgmPlaylist.length) return;
+    playBgmIndex(nextBgmIndex(), true);
+  }, 900);
+}
+
+bgmAudio.addEventListener('ended', () => {
+  if(!bgmPlaylist.length) return;
+  if(bgmPlaylist.length === 1){
+    bgmAudio.currentTime = 0;
+    bgmAudio.play().catch(()=>{});
+    return;
+  }
+  playBgmIndex(nextBgmIndex(), true);
+});
+
+bgmAudio.addEventListener('error', () => {
+  if(bgmPlaylist.length > 1 && !bgmAdvancing){
+    nextBgmAfterFail();
+  } else if(bgmPlaylist.length === 1){
+    btnBgmToggle.textContent = '▶';
+  }
+});
+
+function setupBgmForNode(n){
+  if(n.bgmOverride === 'mute'){
+    stopBgm();
+    return;
+  }
+
+  let list = [];
+  if(n.bgmOverride === 'custom' && n.bgmCustom){
+    list = [{ name:'场景指定曲目', src:n.bgmCustom }];
+  } else {
+    list = (state.bgmList || []).filter(x => x && x.src);
+  }
+
+  if(!list.length){
+    stopBgm();
+    return;
+  }
+
+  const newMode = state.bgmMode || 'seq';
+  const newKey = newMode + '|' + list.map(x => x.src).join('||');
+
+  if(bgmKey === newKey && bgmPlaylist.length === list.length){
+    bgmBar.style.display = 'flex';
+    updateBgmLabel();
+    if(bgmAudio.paused){
+      bgmAudio.play().then(()=> btnBgmToggle.textContent = '❚❚').catch(()=>{});
+    }
+    return;
+  }
+
+  bgmKey = newKey;
+  bgmMode = newMode;
+  bgmPlaylist = list.slice();
+  bgmIndex = (bgmMode === 'random') ? Math.floor(Math.random() * bgmPlaylist.length) : 0;
+  playBgmIndex(bgmIndex, true);
+}
+
+function stopBgm(){
+  bgmPlaylist = [];
+  bgmKey = '';
+  bgmBar.style.display = 'none';
+  bgmAudio.pause();
+  bgmAudio.removeAttribute('src');
+  bgmAudio.dataset.src = '';
+}
+
+/* 标题弹窗 */
+function showTitleCard(node, onDone){
+  const title = (node.chapterTitle || '').trim();
+  if(!title){
+    onDone();
+    return;
+  }
+
+  clearTimeout(titleHideTimer);
+  titleActive = true;
+  pendingAfterTitle = onDone;
+
+  const bgUrl = node.chapterBg || state.titleCardDefaultBg || node.bg || state.defaultBg || '';
+  if(bgUrl){
+    titleBgEl.style.backgroundImage = `url("${bgUrl}")`;
+  } else {
+    titleBgEl.style.backgroundImage = '';
+  }
+
+  titleMainEl.textContent = title;
+  const sub = (node.chapterSub || '').trim();
+  titleSubEl.textContent = sub;
+  titleSubEl.style.display = sub ? '' : 'none';
+  titleDivider.style.display = sub ? '' : 'none';
+
+  titleOverlay.classList.remove('hide');
+  titleOverlay.classList.add('show');
+
+  choicesEl.innerHTML = '';
+  choicesEl.style.display = 'none';
+  hintEl.style.display = 'none';
+  textEl.textContent = '';
+
+  titleHideTimer = setTimeout(() => closeTitleCard(), 1600);
+}
+
+function closeTitleCard(){
+  if(!titleActive) return;
+  titleActive = false;
+  clearTimeout(titleHideTimer);
+  titleOverlay.classList.add('hide');
+  setTimeout(() => {
+    titleOverlay.classList.remove('show', 'hide');
+    const fn = pendingAfterTitle;
+    pendingAfterTitle = null;
+    if(fn) fn();
+  }, 320);
+}
+
+titleOverlay.addEventListener('click', () => closeTitleCard());
+
+/* 场景流程 */
+function startGame(from){
+  returnTo = from || 'cover';
+  const startId = state.nodes[state.start] ? state.start : state.order[0];
+  if(!startId){ toast('剧本是空的，请先编辑剧情'); return; }
+  $('#btnBackCover').textContent = (returnTo === 'editor') ? '← 返回编辑' : '← 返回封面';
+  showScreen('game');
+  gotoNode(startId);
+}
+
+function gotoNode(id){
+  const n = state.nodes[id];
+  if(!n){ toast('找不到场景：' + id); return; }
+  curNode = n;
+  canAdvance = false;
+  clearInterval(typeTimer);
+  typing = false;
+  titleActive = false;
+  clearTimeout(titleHideTimer);
+  titleOverlay.classList.remove('show', 'hide');
+
+  const bgUrl = n.bg || state.defaultBg || '';
+  if(bgUrl){
+    gameBg.classList.add('custom-bg');
+    gameBg.style.backgroundImage = `url("${bgUrl}")`;
+  } else {
+    gameBg.classList.remove('custom-bg');
+    gameBg.style.backgroundImage = '';
+  }
+
+  // 场景默认开场立绘
+  const scenePortraits = [];
+  (n.cast || []).forEach(c => {
+    const ch = getCharById(c.charId);
+    if(ch && ch.img) scenePortraits.push({ img: ch.img, pos: c.pos || 'center', scale: ch.scale || 1 });
+  });
+  (n.extraPortraits || []).forEach(p => {
+    if(p && p.img) scenePortraits.push({ img: p.img, pos: p.pos || 'center', scale: p.scale || 1 });
+  });
+  lastPortraits = scenePortraits;
+  renderPortraitList(scenePortraits, true);
+
+  setupBgmForNode(n);
+
+  curLines = parseReplayLines(n.text || '', n.speaker || '');
+  curLineIdx = 0;
+
+  choicesEl.innerHTML = '';
+  choicesEl.style.display = 'none';
+  hintEl.style.display = 'none';
+  speakerEl.style.display = 'none';
+  textEl.textContent = '';
+
+  showTitleCard(n, () => {
+    if(curNode !== n) return;
+    showCurrentLine();
+  });
+}
+
+function showCurrentLine(){
+  if(!curLines.length) return;
+  const item = curLines[curLineIdx] || { speaker:'', speakerPos:'', content:'', directives:[] };
+
+  const ps = resolvePortraitsForLine(item, lastPortraits);
+  renderPortraitList(ps, false);
+  lastPortraits = ps;
+
+  if(item.speaker && item.speaker.trim()){
+    speakerEl.textContent = item.speaker.trim();
+    speakerEl.style.display = '';
+  } else {
+    speakerEl.style.display = 'none';
+  }
+
+  typeText(item.content || '');
+}
+
+function typeText(text){
+  clearInterval(typeTimer);
+  textEl.textContent = '';
+  typing = true;
+  if(!text){
+    typing = false;
+    afterLine();
+    return;
+  }
+
+  let i = 0;
+  typeTimer = setInterval(() => {
+    textEl.textContent += text[i++];
+    if(i >= text.length){
+      clearInterval(typeTimer);
+      typing = false;
+      afterLine();
+    }
+  }, 36);
+}
+
+function skipTyping(){
+  clearInterval(typeTimer);
+  const item = curLines[curLineIdx] || { content:'' };
+  textEl.textContent = item.content || '';
+  typing = false;
+  afterLine();
+}
+
+function afterLine(){
+  const isLastLine = (curLineIdx >= curLines.length - 1);
+
+  if(isLastLine && curNode.choices && curNode.choices.length){
+    renderChoices(curNode.choices);
+    hintEl.style.display = 'none';
+    canAdvance = false;
+    return;
+  }
+
+  choicesEl.style.display = 'none';
+
+  if(!isLastLine){
+    canAdvance = true;
+    hintEl.textContent = '▼ 点击继续';
+    hintEl.style.display = 'block';
+    return;
+  }
+
+  if(curNode.next && state.nodes[curNode.next]){
+    canAdvance = true;
+    hintEl.textContent = '▼ 点击继续';
+    hintEl.style.display = 'block';
+  } else {
+    canAdvance = false;
+    hintEl.textContent = '— 剧终 —';
+    hintEl.style.display = 'block';
+  }
+}
+
+function renderChoices(choices){
+  choicesEl.style.display = 'flex';
+  choicesEl.innerHTML = '';
+  choices.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.className = 'choice';
+    b.textContent = c.text || '（未命名选项）';
+    b.style.animationDelay = (i * 0.05) + 's';
+    b.addEventListener('click', () => {
+      if(!c.target || !state.nodes[c.target]){
+        toast('该选项没有指向有效场景');
+        return;
+      }
+      gotoNode(c.target);
+    });
+    choicesEl.appendChild(b);
+  });
+}
+
+$('#dialogue').addEventListener('click', () => {
+  if(titleActive) return;
+  if(!curNode) return;
+  if(typing){ skipTyping(); return; }
+
+  const isLastLine = (curLineIdx >= curLines.length - 1);
+  if(!isLastLine){
+    curLineIdx++;
+    showCurrentLine();
+    return;
+  }
+
+  if(canAdvance && curNode.next && state.nodes[curNode.next]){
+    gotoNode(curNode.next);
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if(!$('#game').classList.contains('active')) return;
+  if(e.key === ' ' || e.key === 'Enter'){
+    e.preventDefault();
+    if(titleActive){ closeTitleCard(); return; }
+    $('#dialogue').click();
+  }
+});
+
+/* ==================================================================
+   编辑器
+================================================================== */
+const edTitle       = $('#edTitle');
+const edSpeaker     = $('#edSpeaker');
+const edText        = $('#edText');
+const edBg          = $('#edBg');
+const edNext        = $('#edNext');
+const nodeList      = $('#nodeList');
+const formWrap      = $('#formWrap');
+const globalWrap    = $('#globalWrap');
+const choiceRows    = $('#choiceRows');
+
+function openEditor(){
+  showScreen('editor');
+  if(!state.nodes[state.start]){
+    state.start = state.order[0] || Object.keys(state.nodes)[0];
+  }
+  if(editingId !== '__global__' && !state.nodes[editingId]){
+    editingId = '__global__';
+  }
+  renderNodeList();
+  renderActivePanel();
+}
+
+function renderNodeList(){
+  nodeList.innerHTML = '';
+
+  const g = document.createElement('div');
+  g.className = 'global-item' + (editingId === '__global__' ? ' active' : '');
+  g.innerHTML = '⚙ 全局设置<br><span style="font-size:11px;color:#b89b72">封面 / 底图 / 立绘库 / BGM轮播</span>';
+  g.addEventListener('click', () => {
+    editingId = '__global__';
+    renderNodeList();
+    renderActivePanel();
+  });
+  nodeList.appendChild(g);
+
+  state.order.forEach(id => {
+    const n = state.nodes[id];
+    if(!n) return;
+    const d = document.createElement('div');
+    d.className = 'node-item' + (id === editingId ? ' active' : '');
+    d.dataset.id = id;
+
+    let preview = (n.chapterTitle || '').trim();
+    if(!preview){
+      preview = (n.text || '').replace(/\s+/g, ' ').trim().slice(0, 18);
+    }
+    if(!preview) preview = '（暂无台词）';
+
+    d.innerHTML =
+      `<div class="ni-id">${esc(id)}${id === state.start ? ' <span class="star">★</span>' : ''}</div>
+       <div class="ni-pre">${esc(preview)}</div>`;
+    d.addEventListener('click', () => {
+      editingId = id;
+      renderNodeList();
+      renderActivePanel();
+    });
+    nodeList.appendChild(d);
+  });
+}
+
+function renderActivePanel(){
+  if(editingId === '__global__'){
+    globalWrap.style.display = '';
+    formWrap.style.display = 'none';
+    buildGlobalForm();
+  } else {
+    globalWrap.style.display = 'none';
+    formWrap.style.display = '';
+    buildNodeForm();
+  }
+}
+
+function setPreviewBg(el, url, fallbackText){
+  if(url){
+    el.style.backgroundImage = `url("${url}")`;
+    el.textContent = '';
+  } else {
+    el.style.backgroundImage = '';
+    el.textContent = fallbackText || '';
+  }
+}
+
+/* 全局设置表单 */
+function buildGlobalForm(){
+  edTitle.value = state.title || '';
+
+  const coverIsData = (state.coverBg || '').startsWith('data:');
+  const defIsData   = (state.defaultBg || '').startsWith('data:');
+  const titleIsData = (state.titleCardDefaultBg || '').startsWith('data:');
+
+  $('#gCoverUrl').value = coverIsData ? '' : (state.coverBg || '');
+  $('#gCoverUrl').placeholder = coverIsData ? '已上传本地封面图（输入链接可替换）' : 'https://... 或上传本地封面图';
+  setPreviewBg($('#gCoverPrev'), state.coverBg || '', '当前使用内置图1红竹默认封面');
+
+  $('#gDefaultUrl').value = defIsData ? '' : (state.defaultBg || '');
+  $('#gDefaultUrl').placeholder = defIsData ? '已上传本地默认底图（输入链接可替换）' : 'https://... 或上传本地默认底图';
+  setPreviewBg($('#gDefaultPrev'), state.defaultBg || '', '当前使用内置图2默认进入底图');
+
+  $('#gTitleUrl').value = titleIsData ? '' : (state.titleCardDefaultBg || '');
+  $('#gTitleUrl').placeholder = titleIsData ? '已上传本地标题底图（输入链接可替换）' : 'https://... 或上传标题弹窗默认底图';
+  setPreviewBg($('#gTitlePrev'), state.titleCardDefaultBg || '', '未设置（留空则跟随场景背景/默认底图）');
+
+  $('#autoSwitchPortrait').checked = state.autoSwitchPortrait !== false;
+
+  /* ★ 全局立绘大小 */
+  const ps = Math.round((state.portraitScale || 1) * 100);
+  $('#gPortraitScale').value = ps;
+  $('#gPortraitScaleVal').textContent = ps + '%';
+
+  $('#modeSeq').classList.toggle('active', state.bgmMode !== 'random');
+  $('#modeRandom').classList.toggle('active', state.bgmMode === 'random');
+
+  renderCharRows();
+  renderGlobalBgmRows();
+}
+
+function renderCharRows(){
+  const wrap = $('#charRows');
+  wrap.innerHTML = '';
+
+  if(!state.characters.length){
+    const empty = document.createElement('div');
+    empty.className = 'hint-text';
+    empty.textContent = '暂无角色，点击右上角「＋ 添加角色」上传一次立绘并设置默认站位。';
+    wrap.appendChild(empty);
+    return;
+  }
+
+  state.characters.forEach((ch, idx) => {
+    if(!ch.id) ch.id = 'c_' + Date.now() + '_' + idx;
+    if(typeof ch.scale !== 'number' || ch.scale <= 0) ch.scale = 1;
+
+    const row = document.createElement('div');
+    row.className = 'row';
+    const isData = (ch.img || '').startsWith('data:');
+    row.innerHTML =
+      `<img class="p-thumb" alt="" src="${ch.img || ''}" onerror="this.style.opacity='0.25'">
+       <input type="text" class="row-name" placeholder="角色名" value="${esc(ch.name || '')}">
+       <input type="text" class="row-url" placeholder="${isData ? '已上传本地立绘' : '立绘图片 URL'}" value="${isData ? '' : esc(ch.img || '')}">
+       <label class="file-btn">上传立绘<input type="file" accept="image/*" hidden></label>
+       <select class="char-pos" title="默认站位">
+         <option value="left">左</option>
+         <option value="center">中</option>
+         <option value="right">右</option>
+       </select>
+       <input type="number" class="char-scale" min="40" max="160" step="5" title="该角色立绘大小(%)" value="${Math.round((ch.scale || 1) * 100)}">
+       <button class="icon-btn" title="删除">✕</button>`;
+
+    const thumb   = row.querySelector('.p-thumb');
+    const nameIn  = row.querySelector('.row-name');
+    const urlIn   = row.querySelector('.row-url');
+    const fileIn  = row.querySelector('input[type=file]');
+    const posSel  = row.querySelector('.char-pos');
+    const scaleIn = row.querySelector('.char-scale');
+    const delBtn  = row.querySelector('.icon-btn');
+
+    posSel.value = (ch.pos === 'left' || ch.pos === 'right') ? ch.pos : 'center';
+
+    nameIn.addEventListener('input', () => { ch.name = nameIn.value; saveDebounced(); });
+    urlIn.addEventListener('input', () => {
+      ch.img = urlIn.value.trim();
+      thumb.src = ch.img;
+      thumb.style.opacity = '1';
+      saveDebounced();
+    });
+    posSel.addEventListener('change', () => { ch.pos = posSel.value; saveDebounced(); });
+    scaleIn.addEventListener('input', () => {
+      const v = parseInt(scaleIn.value, 10);
+      ch.scale = (isFinite(v) && v > 0) ? v / 100 : 1;
+      saveDebounced();
+    });
+    fileIn.addEventListener('change', async () => {
+      const f = fileIn.files[0];
+      if(!f) return;
+      const url = await readImageFile(f, 1200, 0.86, true);
+      if(url){
+        ch.img = url;
+        urlIn.value = '';
+        urlIn.placeholder = '已上传本地立绘';
+        thumb.src = ch.img;
+        thumb.style.opacity = '1';
+        save();
+        toast('角色立绘已上传：' + (ch.name || '未命名'));
+      }
+      fileIn.value = '';
+    });
+    delBtn.addEventListener('click', () => {
+      state.characters.splice(idx, 1);
+      save();
+      renderCharRows();
+    });
+
+    wrap.appendChild(row);
+  });
+}
+
+function renderGlobalBgmRows(){
+  const wrap = $('#globalBgmRows');
+  wrap.innerHTML = '';
+
+  if(!state.bgmList.length){
+    const empty = document.createElement('div');
+    empty.className = 'hint-text';
+    empty.textContent = '暂未添加全局 BGM，点击右上角「＋ 添加曲目」可添加多首轮流播放。';
+    wrap.appendChild(empty);
+    return;
+  }
+
+  state.bgmList.forEach((item, idx) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const isData = (item.src || '').startsWith('data:');
+    row.innerHTML =
+      `<input type="text" class="row-name" placeholder="曲名(选填)" value="${esc(item.name || '')}">
+       <input type="text" class="row-url" placeholder="${isData ? '已上传本地音频' : '音频 URL (.mp3)'}" value="${isData ? '' : esc(item.src || '')}">
+       <label class="file-btn">上传音频<input type="file" accept="audio/*" hidden></label>
+       <button class="icon-btn" title="试听">▶</button>
+       <button class="icon-btn" title="删除">✕</button>`;
+
+    const nameIn = row.querySelector('.row-name');
+    const urlIn  = row.querySelector('.row-url');
+    const fileIn = row.querySelector('input[type=file]');
+    const btns   = row.querySelectorAll('.icon-btn');
+    const playBtn = btns[0], delBtn = btns[1];
+
+    nameIn.addEventListener('input', () => { item.name = nameIn.value; saveDebounced(); });
+    urlIn.addEventListener('input', () => { item.src = urlIn.value.trim(); saveDebounced(); });
+    fileIn.addEventListener('change', async () => {
+      const f = fileIn.files[0];
+      if(!f) return;
+      const url = await readAudioFile(f);
+      if(url){
+        item.src = url;
+        if(!item.name) item.name = f.name.replace(/\.[^.]+$/, '');
+        urlIn.value = '';
+        urlIn.placeholder = '已上传本地音频';
+        save();
+        renderGlobalBgmRows();
+        toast('已添加本地音频：' + item.name);
+      }
+      fileIn.value = '';
+    });
+    playBtn.addEventListener('click', () => {
+      if(!item.src){ toast('请先填写或上传音频'); return; }
+      bgmAudio.pause();
+      bgmAudio.src = item.src;
+      bgmAudio.loop = false;
+      bgmAudio.dataset.src = '';
+      bgmAudio.play().catch(()=> toast('浏览器阻止播放或音频无效'));
+    });
+    delBtn.addEventListener('click', () => {
+      state.bgmList.splice(idx, 1);
+      save();
+      renderGlobalBgmRows();
+    });
+
+    wrap.appendChild(row);
+  });
+}
+
+/* 全局事件 */
+edTitle.addEventListener('input', () => {
+  state.title = edTitle.value;
+  renderCover();
+  saveDebounced();
+});
+
+$('#autoSwitchPortrait').addEventListener('change', e => {
+  state.autoSwitchPortrait = e.target.checked;
+  save();
+  toast(e.target.checked ? '已开启：每句台词自动切换立绘' : '已关闭：每句自动切换立绘');
+});
+
+/* ★ 全局立绘大小滑块 */
+$('#gPortraitScale').addEventListener('input', e => {
+  const v = parseInt(e.target.value, 10) / 100;
+  state.portraitScale = v;
+  $('#gPortraitScaleVal').textContent = e.target.value + '%';
+  portraitLayer.style.setProperty('--p-global', v);
+  saveDebounced();
+});
+
+$('#gCoverUrl').addEventListener('input', () => {
+  state.coverBg = $('#gCoverUrl').value.trim();
+  setPreviewBg($('#gCoverPrev'), state.coverBg, '当前使用内置图1红竹默认封面');
+  renderCover();
+  saveDebounced();
+});
+$('#gCoverFile').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  const url = await readImageFile(f, 1800, 0.84, false);
+  if(url){
+    state.coverBg = url;
+    $('#gCoverUrl').value = '';
+    $('#gCoverUrl').placeholder = '已上传本地封面图（输入链接可替换）';
+    setPreviewBg($('#gCoverPrev'), url);
+    renderCover();
+    save();
+    toast('封面背景图已上传');
+  }
+  e.target.value = '';
+});
+$('#gCoverClear').addEventListener('click', () => {
+  state.coverBg = '';
+  $('#gCoverUrl').value = '';
+  setPreviewBg($('#gCoverPrev'), '', '当前使用内置图1红竹默认封面');
+  renderCover();
+  save();
+  toast('已恢复默认封面背景');
+});
+
+$('#gDefaultUrl').addEventListener('input', () => {
+  state.defaultBg = $('#gDefaultUrl').value.trim();
+  setPreviewBg($('#gDefaultPrev'), state.defaultBg, '当前使用内置图2默认进入底图');
+  saveDebounced();
+});
+$('#gDefaultFile').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  const url = await readImageFile(f, 1800, 0.84, false);
+  if(url){
+    state.defaultBg = url;
+    $('#gDefaultUrl').value = '';
+    $('#gDefaultUrl').placeholder = '已上传本地默认底图（输入链接可替换）';
+    setPreviewBg($('#gDefaultPrev'), url);
+    save();
+    toast('进入游戏默认底图已上传');
+  }
+  e.target.value = '';
+});
+$('#gDefaultClear').addEventListener('click', () => {
+  state.defaultBg = '';
+  $('#gDefaultUrl').value = '';
+  setPreviewBg($('#gDefaultPrev'), '', '当前使用内置图2默认进入底图');
+  save();
+  toast('已恢复图2默认底图');
+});
+
+$('#gTitleUrl').addEventListener('input', () => {
+  state.titleCardDefaultBg = $('#gTitleUrl').value.trim();
+  setPreviewBg($('#gTitlePrev'), state.titleCardDefaultBg, '未设置（留空则跟随场景背景/默认底图）');
+  saveDebounced();
+});
+$('#gTitleFile').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  const url = await readImageFile(f, 1800, 0.84, false);
+  if(url){
+    state.titleCardDefaultBg = url;
+    $('#gTitleUrl').value = '';
+    $('#gTitleUrl').placeholder = '已上传本地标题底图（输入链接可替换）';
+    setPreviewBg($('#gTitlePrev'), url);
+    save();
+    toast('标题弹窗默认背景图已上传');
+  }
+  e.target.value = '';
+});
+$('#gTitleClear').addEventListener('click', () => {
+  state.titleCardDefaultBg = '';
+  $('#gTitleUrl').value = '';
+  setPreviewBg($('#gTitlePrev'), '', '未设置（留空则跟随场景背景/默认底图）');
+  save();
+  toast('已清除标题弹窗默认背景图');
+});
+
+$('#addChar').addEventListener('click', () => {
+  state.characters.push({ id: 'c_' + Date.now(), name: '', img: '', pos: 'center', scale: 1 });
+  save();
+  renderCharRows();
+});
+
+$('#addGlobalBgm').addEventListener('click', () => {
+  state.bgmList.push({ name:'', src:'' });
+  save();
+  renderGlobalBgmRows();
+});
+
+$('#modeSeq').addEventListener('click', () => {
+  state.bgmMode = 'seq';
+  save();
+  buildGlobalForm();
+});
+$('#modeRandom').addEventListener('click', () => {
+  state.bgmMode = 'random';
+  save();
+  buildGlobalForm();
+});
+
+/* 单场景表单 */
+function buildNodeForm(){
+  const n = state.nodes[editingId];
+  if(!n){ formWrap.style.display = 'none'; return; }
+
+  $('#edNodeId').textContent = editingId;
+  edSpeaker.value = n.speaker || '';
+  edText.value = n.text || '';
+
+  $('#edChapterTitle').value = n.chapterTitle || '';
+  $('#edChapterSub').value = n.chapterSub || '';
+  const chBgIsData = (n.chapterBg || '').startsWith('data:');
+  $('#edChapterBg').value = chBgIsData ? '' : (n.chapterBg || '');
+  $('#edChapterBg').placeholder = chBgIsData ? '已上传本地弹窗背景图' : 'https://... 或上传弹窗背景图';
+  setPreviewBg($('#edChapterBgPrev'), n.chapterBg || '', '未单独设置弹窗背景');
+
+  const bgIsData = (n.bg || '').startsWith('data:');
+  edBg.value = bgIsData ? '' : (n.bg || '');
+  edBg.placeholder = bgIsData ? '已上传本地场景图（输入链接可替换）' : '留空=默认底图；或填图片链接';
+  setPreviewBg($('#edBgPrev'), n.bg || '', '留空则使用全局默认底图（图2）');
+
+  $('#edBgmOverride').value = n.bgmOverride || 'inherit';
+  $('#edBgmCustomWrap').style.display = (n.bgmOverride === 'custom') ? '' : 'none';
+  const cusIsData = (n.bgmCustom || '').startsWith('data:');
+  $('#edBgmCustom').value = cusIsData ? '' : (n.bgmCustom || '');
+  $('#edBgmCustom').placeholder = cusIsData ? '已上传本地音频' : 'https://....mp3 或上传音频';
+
+  renderCastSelect();
+  renderCastChips();
+  renderExtraPortraits();
+  renderChoiceRows();
+  buildNextSelect();
+
+  const isStart = state.start === editingId;
+  const btnStart = $('#edStart');
+  btnStart.textContent = isStart ? '★ 起始场景' : '设为起始场景';
+  btnStart.disabled = isStart;
+}
+
+function renderCastSelect(){
+  const sel = $('#castSelect');
+  sel.innerHTML = '<option value="">— 选择角色 —</option>';
+  state.characters.forEach((ch, idx) => {
+    if(!ch.id) ch.id = 'c_' + Date.now() + '_' + idx;
+    const o = document.createElement('option');
+    o.value = ch.id;
+    o.textContent = (ch.name || '未命名角色') + (ch.img ? '' : '（未传图）');
+    sel.appendChild(o);
+  });
+}
+
+function renderCastChips(){
+  const n = state.nodes[editingId];
+  const wrap = $('#castChips');
+  wrap.innerHTML = '';
+
+  if(!n.cast || !n.cast.length){
+    const tip = document.createElement('div');
+    tip.className = 'hint-text';
+    tip.textContent = '本场景暂无默认开场立绘。';
+    wrap.appendChild(tip);
+    return;
+  }
+
+  n.cast.forEach((item, idx) => {
+    const ch = getCharById(item.charId);
+    const chip = document.createElement('div');
+    chip.className = 'cast-chip';
+    chip.innerHTML =
+      `<img src="${ch && ch.img ? ch.img : ''}" alt="" onerror="this.style.opacity='0.2'">
+       <span>${esc(ch ? (ch.name || '未命名') : '已删除角色')}</span>
+       <select>
+         <option value="left">左</option>
+         <option value="center">中</option>
+         <option value="right">右</option>
+       </select>
+       <button title="移除">✕</button>`;
+
+    const sel = chip.querySelector('select');
+    const del = chip.querySelector('button');
+    sel.value = item.pos || 'center';
+    sel.addEventListener('change', () => {
+      item.pos = sel.value;
+      saveDebounced();
+    });
+    del.addEventListener('click', () => {
+      n.cast.splice(idx, 1);
+      save();
+      renderCastChips();
+    });
+    wrap.appendChild(chip);
+  });
+}
+
+function renderExtraPortraits(){
+  const n = state.nodes[editingId];
+  const wrap = $('#extraPortraitsWrap');
+  wrap.innerHTML = '';
+
+  if(!n.extraPortraits || !n.extraPortraits.length){
+    const btn = document.createElement('button');
+    btn.className = 'tbtn small';
+    btn.textContent = '＋ 临时立绘（不从角色库选）';
+    btn.addEventListener('click', () => {
+      n.extraPortraits.push({ img:'', pos:'center', scale: 1 });
+      save();
+      renderExtraPortraits();
+    });
+    wrap.appendChild(btn);
+    return;
+  }
+
+  const head = document.createElement('div');
+  head.className = 'hint-text';
+  head.textContent = '临时立绘（兼容旧版/一次性立绘）：';
+  head.style.marginBottom = '6px';
+  wrap.appendChild(head);
+
+  n.extraPortraits.forEach((p, idx) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const isData = (p.img || '').startsWith('data:');
+    row.innerHTML =
+      `<img class="p-thumb" alt="" src="${p.img || ''}" onerror="this.style.opacity='0.25'">
+       <input type="text" class="row-url" placeholder="${isData ? '已上传本地立绘' : '立绘图片 URL'}" value="${isData ? '' : esc(p.img || '')}">
+       <label class="file-btn">上传<input type="file" accept="image/*" hidden></label>
+       <select class="row-pos">
+         <option value="left">左</option>
+         <option value="center">中</option>
+         <option value="right">右</option>
+       </select>
+       <button class="icon-btn" title="删除">✕</button>`;
+
+    const thumb = row.querySelector('.p-thumb');
+    const urlIn = row.querySelector('.row-url');
+    const fileIn = row.querySelector('input[type=file]');
+    const posSel = row.querySelector('.row-pos');
+    const delBtn = row.querySelector('.icon-btn');
+
+    posSel.value = p.pos || 'center';
+
+    urlIn.addEventListener('input', () => {
+      p.img = urlIn.value.trim();
+      thumb.src = p.img;
+      thumb.style.opacity = '1';
+      saveDebounced();
+    });
+    fileIn.addEventListener('change', async () => {
+      const f = fileIn.files[0];
+      if(!f) return;
+      const url = await readImageFile(f, 1200, 0.86, true);
+      if(url){
+        p.img = url;
+        urlIn.value = '';
+        urlIn.placeholder = '已上传本地立绘';
+        thumb.src = url;
+        thumb.style.opacity = '1';
+        save();
+        toast('临时立绘已上传');
+      }
+      fileIn.value = '';
+    });
+    posSel.addEventListener('change', () => { p.pos = posSel.value; saveDebounced(); });
+    delBtn.addEventListener('click', () => {
+      n.extraPortraits.splice(idx, 1);
+      save();
+      renderExtraPortraits();
+    });
+
+    wrap.appendChild(row);
+  });
+
+  const addBtn = document.createElement('button');
+  addBtn.className = 'tbtn small';
+  addBtn.textContent = '＋ 再添一个临时立绘';
+  addBtn.addEventListener('click', () => {
+    n.extraPortraits.push({ img:'', pos:'center', scale: 1 });
+    save();
+    renderExtraPortraits();
+  });
+  wrap.appendChild(addBtn);
+}
+
+function renderChoiceRows(){
+  const n = state.nodes[editingId];
+  choiceRows.innerHTML = '';
+
+  if(!n.choices.length){
+    const empty = document.createElement('div');
+    empty.className = 'hint-text';
+    empty.textContent = '暂无选项，当前场景播完台词后点击对话框直接进入下一场景。';
+    choiceRows.appendChild(empty);
+    return;
+  }
+
+  n.choices.forEach((c, idx) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML =
+      `<input type="text" class="row-text" placeholder="选项文字" value="${esc(c.text || '')}">
+       <select class="row-target"></select>
+       <button class="icon-btn" title="删除">✕</button>`;
+
+    const textIn = row.querySelector('.row-text');
+    const sel    = row.querySelector('.row-target');
+    const delBtn = row.querySelector('.icon-btn');
+
+    sel.innerHTML = '<option value="">（选择目标场景）</option>';
+    state.order.forEach(id => {
+      const o = document.createElement('option');
+      o.value = id;
+      o.textContent = id + (state.nodes[id].chapterTitle ? ' · ' + state.nodes[id].chapterTitle.slice(0, 10) : '');
+      sel.appendChild(o);
+    });
+    const on = document.createElement('option');
+    on.value = '__new__'; on.textContent = '＋ 新建场景…';
+    sel.appendChild(on);
+    sel.value = c.target || '';
+
+    textIn.addEventListener('input', () => { c.text = textIn.value; saveDebounced(); });
+    sel.addEventListener('change', () => {
+      if(sel.value === '__new__'){
+        const id = uid();
+        state.nodes[id] = blankNode();
+        state.order.push(id);
+        c.target = id;
+        save();
+        renderNodeList();
+        buildNodeForm();
+        toast('已新建场景 ' + id);
+      } else {
+        c.target = sel.value;
+        saveDebounced();
+      }
+    });
+    delBtn.addEventListener('click', () => {
+      n.choices.splice(idx, 1);
+      save();
+      renderChoiceRows();
+    });
+
+    choiceRows.appendChild(row);
+  });
+}
+
+function buildNextSelect(){
+  const n = state.nodes[editingId];
+  edNext.innerHTML = '';
+
+  const o0 = document.createElement('option');
+  o0.value = ''; o0.textContent = '（无 / 剧终）';
+  edNext.appendChild(o0);
+
+  state.order.forEach(id => {
+    if(id === editingId) return;
+    const o = document.createElement('option');
+    o.value = id;
+    o.textContent = id + (state.nodes[id].chapterTitle ? ' · ' + state.nodes[id].chapterTitle.slice(0, 10) : '');
+    edNext.appendChild(o);
+  });
+
+  const on = document.createElement('option');
+  on.value = '__new__'; on.textContent = '＋ 新建下一场景并连好流程…';
+  edNext.appendChild(on);
+
+  edNext.value = n.next || '';
+}
+
+/* 场景表单事件 */
+edSpeaker.addEventListener('input', () => {
+  if(!editingId || editingId === '__global__') return;
+  state.nodes[editingId].speaker = edSpeaker.value;
+  saveDebounced();
+});
+
+edText.addEventListener('input', () => {
+  if(!editingId || editingId === '__global__') return;
+  state.nodes[editingId].text = edText.value;
+  saveDebounced();
+});
+
+$('#edChapterTitle').addEventListener('input', e => {
+  state.nodes[editingId].chapterTitle = e.target.value;
+  saveDebounced();
+});
+$('#edChapterSub').addEventListener('input', e => {
+  state.nodes[editingId].chapterSub = e.target.value;
+  saveDebounced();
+});
+
+$('#edChapterBg').addEventListener('input', () => {
+  const n = state.nodes[editingId];
+  n.chapterBg = $('#edChapterBg').value.trim();
+  setPreviewBg($('#edChapterBgPrev'), n.chapterBg, '未单独设置弹窗背景');
+  saveDebounced();
+});
+$('#edChapterBgFile').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  const url = await readImageFile(f, 1800, 0.84, false);
+  if(url){
+    state.nodes[editingId].chapterBg = url;
+    $('#edChapterBg').value = '';
+    $('#edChapterBg').placeholder = '已上传本地弹窗背景图';
+    setPreviewBg($('#edChapterBgPrev'), url);
+    save();
+    toast('弹窗背景图已上传');
+  }
+  e.target.value = '';
+});
+$('#edChapterBgClear').addEventListener('click', () => {
+  state.nodes[editingId].chapterBg = '';
+  $('#edChapterBg').value = '';
+  setPreviewBg($('#edChapterBgPrev'), '', '未单独设置弹窗背景');
+  save();
+  toast('已清除本场景弹窗背景');
+});
+
+edBg.addEventListener('input', () => {
+  const n = state.nodes[editingId];
+  n.bg = edBg.value.trim();
+  setPreviewBg($('#edBgPrev'), n.bg, '留空则使用全局默认底图（图2）');
+  saveDebounced();
+});
+$('#edBgFile').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  const url = await readImageFile(f, 1800, 0.84, false);
+  if(url){
+    state.nodes[editingId].bg = url;
+    edBg.value = '';
+    edBg.placeholder = '已上传本地场景图（输入链接可替换）';
+    setPreviewBg($('#edBgPrev'), url);
+    save();
+    toast('场景背景已上传');
+  }
+  e.target.value = '';
+});
+$('#edBgClear').addEventListener('click', () => {
+  state.nodes[editingId].bg = '';
+  edBg.value = '';
+  edBg.placeholder = '留空=默认底图；或填图片链接';
+  setPreviewBg($('#edBgPrev'), '', '留空则使用全局默认底图（图2）');
+  save();
+  toast('已恢复默认底图');
+});
+
+$('#edBgmOverride').addEventListener('change', e => {
+  const n = state.nodes[editingId];
+  n.bgmOverride = e.target.value;
+  $('#edBgmCustomWrap').style.display = (n.bgmOverride === 'custom') ? '' : 'none';
+  save();
+});
+
+$('#edBgmCustom').addEventListener('input', () => {
+  state.nodes[editingId].bgmCustom = $('#edBgmCustom').value.trim();
+  saveDebounced();
+});
+$('#edBgmCustomFile').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  const url = await readAudioFile(f);
+  if(url){
+    state.nodes[editingId].bgmCustom = url;
+    $('#edBgmCustom').value = '';
+    $('#edBgmCustom').placeholder = '已上传本地音频';
+    save();
+    toast('本场景音频已上传');
+  }
+  e.target.value = '';
+});
+$('#edBgmCustomClear').addEventListener('click', () => {
+  state.nodes[editingId].bgmCustom = '';
+  $('#edBgmCustom').value = '';
+  save();
+  toast('已清除本场景指定音频');
+});
+
+$('#btnAddCast').addEventListener('click', () => {
+  const n = state.nodes[editingId];
+  const cid = $('#castSelect').value;
+  const pos = $('#castPos').value;
+  if(!cid){ toast('请先选择一个角色'); return; }
+  if(!state.characters.find(c => c.id === cid)){ toast('角色不存在'); return; }
+  n.cast.push({ charId: cid, pos });
+  save();
+  renderCastChips();
+});
+
+$('#btnNewNextScene').addEventListener('click', () => {
+  if(!editingId || editingId === '__global__') return;
+  const id = uid();
+  state.nodes[id] = blankNode();
+  state.order.push(id);
+  state.nodes[editingId].next = id;
+  editingId = id;
+  save();
+  renderNodeList();
+  buildNodeForm();
+  toast('已新建下一场景 ' + id + '，并自动连好流程');
+});
+
+$('#btnDuplicateScene').addEventListener('click', () => {
+  if(!editingId || editingId === '__global__') return;
+  const id = uid();
+  const copy = JSON.parse(JSON.stringify(state.nodes[editingId]));
+  copy.next = '';
+  copy.choices = [];
+  state.nodes[id] = copy;
+  state.order.push(id);
+  editingId = id;
+  save();
+  renderNodeList();
+  buildNodeForm();
+  toast('已复制为新场景 ' + id);
+});
+
+edNext.addEventListener('change', () => {
+  if(!editingId || editingId === '__global__') return;
+  if(edNext.value === '__new__'){
+    const id = uid();
+    state.nodes[id] = blankNode();
+    state.order.push(id);
+    state.nodes[editingId].next = id;
+    save();
+    renderNodeList();
+    buildNodeForm();
+    toast('已新建下一场景 ' + id);
+  } else {
+    state.nodes[editingId].next = edNext.value;
+    saveDebounced();
+  }
+});
+
+$('#addChoice').addEventListener('click', () => {
+  state.nodes[editingId].choices.push({ text:'', target:'' });
+  save();
+  renderChoiceRows();
+});
+
+$('#edStart').addEventListener('click', () => {
+  state.start = editingId;
+  save();
+  renderNodeList();
+  buildNodeForm();
+  toast('已设为起始场景');
+});
+
+$('#edRename').addEventListener('click', () => {
+  if(editingId === '__global__') return;
+  const oldId = editingId;
+  const nid = prompt('请输入新的场景标识（需唯一）', oldId);
+  if(!nid || nid === oldId) return;
+  if(state.nodes[nid]){ toast('该标识已存在'); return; }
+
+  state.nodes[nid] = state.nodes[oldId];
+  delete state.nodes[oldId];
+
+  state.order = state.order.map(id => id === oldId ? nid : id);
+  Object.values(state.nodes).forEach(n => {
+    if(n.next === oldId) n.next = nid;
+    (n.choices || []).forEach(c => { if(c.target === oldId) c.target = nid; });
+  });
+  if(state.start === oldId) state.start = nid;
+
+  editingId = nid;
+  save();
+  renderNodeList();
+  buildNodeForm();
+  toast('已重命名为 ' + nid);
+});
+
+$('#edDelete').addEventListener('click', () => {
+  if(editingId === '__global__') return;
+  if(state.order.length <= 1){ toast('至少保留一个场景'); return; }
+  if(!confirm(`确定删除场景「${editingId}」吗？`)) return;
+
+  const del = editingId;
+  delete state.nodes[del];
+  state.order = state.order.filter(id => id !== del);
+
+  Object.values(state.nodes).forEach(n => {
+    if(n.next === del) n.next = '';
+    n.choices = (n.choices || []).filter(c => c.target !== del);
+  });
+  if(state.start === del) state.start = state.order[0];
+
+  editingId = state.start;
+  save();
+  renderNodeList();
+  buildNodeForm();
+  toast('场景已删除');
+});
+
+/* 工具栏 */
+$('#btnBackCover2').addEventListener('click', () => {
+  save();
+  renderCover();
+  showScreen('cover');
+});
+
+$('#btnPreview').addEventListener('click', () => {
+  save();
+  startGame('editor');
+});
+
+$('#btnExport').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (state.title || '剧本') + '_备份.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('已导出备份 JSON');
+});
+
+$('#btnImport').addEventListener('click', () => $('#importFile').click());
+
+$('#importFile').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const d = normalize(JSON.parse(r.result));
+      if(!d) throw new Error('bad');
+      state = d;
+      save();
+      renderCover();
+      editingId = '__global__';
+      openEditor();
+      toast('导入成功');
+    }catch(err){
+      toast('导入失败：文件格式不正确');
+    }
+  };
+  r.readAsText(f);
+  e.target.value = '';
+});
+
+/* ==================================================================
+   导出独立可分享游戏 HTML
+================================================================== */
+$('#btnExportHtml').addEventListener('click', () => {
+  save();
+  const dataJson = JSON.stringify(state)
+    .replace(/</g, '\\u003c')
+    .replace(/`/g, '\\u0060')
+    .replace(/\$\{/g, '\\u0024{');
+
+  const standalone = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(state.title || '武林客栈')}</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{position:fixed;inset:0;width:100%;height:100%;height:100dvh;overflow:hidden;margin:0;padding:0;font-family:"Kaiti SC","STKaiti","KaiTi","Songti SC",serif;background:#080b18;color:#ece4d2}
+.screen{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;display:none}
+.screen.active{display:flex !important}
+.screen:not(.active){display:none !important}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:#12101a}
+::-webkit-scrollbar-thumb{background:#3d3444;border-radius:3px}
+#cover{flex-direction:column;align-items:center;justify-content:center;background-color:#b52a20;background-size:cover;background-position:center}
+.cover-default{position:absolute;inset:0;width:100%;height:100%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1200' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='red' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d44836'/%3E%3Cstop offset='0.6' stop-color='%23bc2d21'/%3E%3Cstop offset='1' stop-color='%239e2018'/%3E%3C/linearGradient%3E%3ClinearGradient id='blue' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23102252'/%3E%3Cstop offset='1' stop-color='%23060c20'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1000' height='1200' fill='url(%23red)'/%3E%3Cpath d='M0 560 Q260 610 520 585 T1000 500 L1000 1200 L0 1200 Z' fill='url(%23blue)'/%3E%3Ccircle cx='745' cy='845' r='26' fill='%23db3524'/%3E%3Cg fill='%23e8e0ce' opacity='0.92'%3E%3Cpath d='M110 80 Q190 130 250 95 Q180 165 110 80Z'/%3E%3Cpath d='M200 40 Q285 110 355 85 Q270 150 200 40Z'/%3E%3Cpath d='M290 120 Q390 180 455 145 Q365 225 290 120Z'/%3E%3Cpath d='M150 270 Q260 330 325 290 Q235 370 150 270Z'/%3E%3Cpath d='M240 340 Q350 400 420 360 Q330 440 240 340Z'/%3E%3Cpath d='M190 490 Q310 550 380 515 Q290 595 190 490Z'/%3E%3Cpath d='M140 690 Q255 755 325 720 Q235 800 140 690Z'/%3E%3C/g%3E%3C/svg%3E");background-size:cover;background-position:center}
+#cover.custom .cover-default{display:none}
+.cover-inner{position:relative;z-index:2;text-align:center;padding:0 24px;max-width:100%}
+.cover-inner h1{font-size:clamp(44px,9vw,110px);font-weight:normal;letter-spacing:.18em;text-indent:.18em;color:#f4ecd8;text-shadow:0 4px 40px rgba(0,0,0,.75)}
+.line{width:min(480px,72vw);height:1px;margin:22px auto 16px;background:linear-gradient(90deg,transparent,#ece4d2,transparent)}
+.sub{color:#e2d6bc;letter-spacing:.4em;font-size:15px;text-indent:.4em}
+.btn{margin-top:40px;padding:13px 44px;font-size:18px;letter-spacing:.3em;text-indent:.3em;color:#f4ecd8;border:1px solid #ece4d2;border-radius:2px;background:linear-gradient(180deg,rgba(180,40,30,.86),rgba(100,18,14,.92));box-shadow:0 6px 24px rgba(0,0,0,.55);cursor:pointer;font-family:inherit}
+.btn:hover{background:linear-gradient(180deg,rgba(215,65,50,.95),rgba(140,28,22,.96))}
+#game{flex-direction:column;align-items:center;justify-content:flex-end;background:#081230}
+#gameBg{position:absolute;inset:0;width:100%;height:100%;z-index:0;background-size:cover;background-position:center;background-color:#081230;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1300' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='r2' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d83827'/%3E%3Cstop offset='1' stop-color='%23c22b1e'/%3E%3C/linearGradient%3E%3ClinearGradient id='b2' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%230b1c4a'/%3E%3Cstop offset='1' stop-color='%23050c24'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1000' height='560' fill='url(%23r2)'/%3E%3Crect y='560' width='1000' height='740' fill='url(%23b2)'/%3E%3Crect x='830' y='0' width='170' height='1300' fill='%23e9e2d2'/%3E%3Cg fill='%23d83424'%3E%3Ccircle cx='535' cy='935' r='44'/%3E%3Ccircle cx='352' cy='1070' r='24'/%3E%3C/g%3E%3Cg fill='%23ece4d2' opacity='0.92'%3E%3Cpath d='M780 120 Q690 170 620 130 Q710 215 780 120Z'/%3E%3Cpath d='M850 190 Q750 245 675 200 Q770 295 850 190Z'/%3E%3Cpath d='M720 290 Q620 350 555 305 Q645 395 720 290Z'/%3E%3Cpath d='M880 310 Q780 370 705 325 Q795 420 880 310Z'/%3E%3Cpath d='M760 430 Q660 490 590 445 Q680 535 760 430Z'/%3E%3Cpath d='M890 480 Q790 540 720 495 Q810 590 890 480Z'/%3E%3C/g%3E%3C/svg%3E")}
+#gameBg::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%, transparent 35%, rgba(4,8,20,.62) 100%)}
+.portrait-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:hidden}
+.portrait{position:absolute;bottom:0;height:calc(74% * var(--p-global,1) * var(--p-char,1));max-height:calc(80vh * var(--p-global,1) * var(--p-char,1));opacity:0;animation:pFade .45s ease forwards}
+.portrait.pos-left{left:3%}
+.portrait.pos-right{right:3%}
+.portrait.pos-center{left:50%;animation:pFadeC .45s ease forwards}
+@keyframes pFade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pFadeC{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+.portrait img{height:100%;max-width:46vw;object-fit:contain;display:block;filter:drop-shadow(0 6px 28px rgba(0,0,0,.85))}
+#titleOverlay{position:absolute;inset:0;width:100%;height:100%;z-index:30;display:none;align-items:center;justify-content:center;background:#0a0d1c;cursor:pointer;overflow:hidden}
+#titleOverlay.show{display:flex;animation:titleIn .42s ease forwards}
+#titleOverlay.hide{display:flex;animation:titleOut .34s ease forwards}
+@keyframes titleIn{from{opacity:0}to{opacity:1}}
+@keyframes titleOut{from{opacity:1}to{opacity:0}}
+.title-bg{position:absolute;inset:0;width:100%;height:100%;background-size:cover;background-position:center}
+.title-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.24) 0%, rgba(4,7,16,.78) 100%)}
+.title-content{position:relative;z-index:2;text-align:center;padding:0 24px;max-width:100%}
+.title-seal{display:inline-block;border:2px solid #d83424;color:#ff9588;background:rgba(20,6,6,.55);font-size:14px;letter-spacing:.25em;padding:4px 14px;margin-bottom:18px;transform:rotate(-3deg)}
+.title-main{font-size:clamp(32px,6.5vw,76px);letter-spacing:.2em;text-indent:.2em;color:#f6eed9;text-shadow:0 6px 36px rgba(0,0,0,.85);line-height:1.35}
+.title-divider{width:min(360px,60vw);height:1px;margin:18px auto 12px;background:linear-gradient(90deg,transparent,#ece4d2,transparent)}
+.title-sub{color:#dcd0b8;font-size:clamp(13px,1.7vw,18px);letter-spacing:.26em;text-indent:.26em}
+.title-skip{margin-top:34px;font-size:12px;color:rgba(236,228,210,.68);letter-spacing:.24em;animation:blink 1.4s ease-in-out infinite}
+.game-top-bar{position:absolute;top:14px;left:18px;right:18px;z-index:10;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;pointer-events:none}
+.game-top-bar > *{pointer-events:auto}
+.game-menu{background:rgba(8,14,34,.74);border:1px solid rgba(236,228,210,.45);color:#ece4d2;padding:7px 14px;font-size:13px;letter-spacing:.1em;border-radius:2px;transition:.2s}
+.game-menu:hover{background:rgba(190,50,38,.82);border-color:#ece4d2;color:#fff}
+.bgm-bar{display:flex;align-items:center;gap:6px;background:rgba(8,14,34,.74);border:1px solid rgba(236,228,210,.32);padding:5px 10px;border-radius:2px;color:#ece4d2;font-size:12px;max-width:min(420px,64vw)}
+.bgm-bar button{background:none;border:none;color:#ece4d2;font-size:13px;padding:0 4px}
+.bgm-bar button:hover{color:#ff8a7a}
+.bgm-bar input[type=range]{width:58px;accent-color:#d83424}
+#bgmName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px;color:#e6dcc6}
+.game-bottom{position:absolute;left:50%;bottom:2.6vh;transform:translateX(-50%);width:min(1080px,92vw);z-index:6;display:flex;flex-direction:column;gap:12px;pointer-events:none;overflow:visible}
+.choices{display:flex;flex-direction:column;gap:8px;width:min(640px,100%);margin:0 auto;max-height:38vh;overflow-y:auto;padding:2px;pointer-events:auto}
+.choice{padding:12px 20px;background:rgba(236,228,210,.95);border:1px solid #8a7a55;color:#241a14;font-size:16px;letter-spacing:.08em;text-align:center;border-radius:2px;transition:.2s;box-shadow:0 4px 18px rgba(0,0,0,.55);animation:cFade .3s ease backwards;flex-shrink:0}
+.choice:hover{background:#fff8e6;border-color:#d83424;transform:translateY(-2px);box-shadow:0 6px 26px rgba(216,52,36,.45)}
+@keyframes cFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.dialogue-wrap{position:relative;width:100%;overflow:visible;padding-top:18px}
+.dialogue{position:relative;background:rgba(236,228,210,.96);border:1px solid #8a7a55;border-radius:2px;padding:24px 32px 20px;min-height:136px;max-height:34vh;overflow-y:auto;cursor:pointer;pointer-events:auto;box-shadow:0 0 0 5px rgba(6,12,32,.65), 0 14px 44px rgba(0,0,0,.7), inset 0 0 70px rgba(178,155,112,.4)}
+.dialogue::before{content:'';position:absolute;inset:6px;border:1px solid rgba(138,122,85,.42);pointer-events:none}
+.speaker{position:absolute;top:0;left:26px;z-index:20;background:linear-gradient(180deg,#c93123,#7a1812);border:1px solid #ece4d2;color:#fff5df;padding:6px 22px;font-size:16px;line-height:1.25;letter-spacing:.18em;box-shadow:0 5px 18px rgba(0,0,0,.65);white-space:nowrap;max-width:calc(100% - 52px);overflow:hidden;text-overflow:ellipsis}
+.dialogue-text{font-size:clamp(16px,1.45vw,19px);line-height:2;color:#221912;white-space:pre-wrap;word-break:break-word;min-height:2em}
+.continue-hint{position:absolute;right:28px;bottom:12px;font-size:12px;color:#a82218;letter-spacing:.2em;animation:blink 1.4s ease-in-out infinite;display:none}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+#bgmAudio{position:absolute;width:0;height:0;opacity:0;pointer-events:none;left:-9999px}
+@media (max-width:820px){
+  .dialogue{padding:20px 16px 18px;max-height:30vh}
+  .speaker{left:16px;padding:5px 16px;font-size:14px}
+  .dialogue-wrap{padding-top:16px}
+  .game-bottom{bottom:2vh;width:94vw}
+  .portrait{height:calc(62% * var(--p-global,1) * var(--p-char,1));max-height:calc(66vh * var(--p-global,1) * var(--p-char,1))}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <section class="screen active" id="cover">
+    <div class="cover-default"></div>
+    <div class="cover-inner">
+      <h1 id="coverTitle"></h1>
+      <div class="line"></div>
+      <p class="sub">跑团Replay · 文游版</p>
+      <button class="btn" id="btnStart">开始游戏</button>
+    </div>
+  </section>
+  <section class="screen" id="game">
+    <div id="gameBg"></div>
+    <div class="portrait-layer" id="portraitLayer"></div>
+    <div id="titleOverlay">
+      <div class="title-bg" id="titleBg"></div>
+      <div class="title-content">
+        <div class="title-seal">章节</div>
+        <div class="title-main" id="titleMain"></div>
+        <div class="title-divider" id="titleDivider"></div>
+        <div class="title-sub" id="titleSub"></div>
+        <div class="title-skip">点击任意处进入</div>
+      </div>
+    </div>
+    <div class="game-top-bar">
+      <button class="game-menu" id="btnBackCover">← 返回封面</button>
+      <div class="bgm-bar" id="bgmBar" style="display:none">
+        <button id="btnBgmToggle" title="播放/暂停">❚❚</button>
+        <button id="btnBgmNext" title="下一首">⏭</button>
+        <span id="bgmName">BGM</span>
+        <input type="range" id="bgmVol" min="0" max="1" step="0.05" value="0.7">
+      </div>
+    </div>
+    <div class="game-bottom">
+      <div class="choices" id="choices" style="display:none"></div>
+      <div class="dialogue-wrap">
+        <div class="speaker" id="speaker" style="display:none"></div>
+        <div class="dialogue" id="dialogue">
+          <div class="dialogue-text" id="dialogueText"></div>
+          <div class="continue-hint" id="continueHint">▼ 点击继续</div>
+        </div>
+      </div>
+    </div>
+    <audio id="bgmAudio"></audio>
+  </section>
+</div>
+<script>
+var DATA = ${dataJson};
+var $ = function(s){ return document.querySelector(s); };
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+  });
+}
+
+var portraitLayer = $('#portraitLayer');
+var gameBg = $('#gameBg');
+var speakerEl = $('#speaker');
+var textEl = $('#dialogueText');
+var choicesEl = $('#choices');
+var hintEl = $('#continueHint');
+var bgmAudio = $('#bgmAudio');
+var bgmBar = $('#bgmBar');
+var bgmNameEl = $('#bgmName');
+var btnBgmToggle = $('#btnBgmToggle');
+var titleOverlay = $('#titleOverlay');
+var titleBgEl = $('#titleBg');
+var titleMainEl = $('#titleMain');
+var titleSubEl = $('#titleSub');
+var titleDivider = $('#titleDivider');
+var coverEl = $('#cover');
+
+var curNode = null, curLines = [], curLineIdx = 0, typing = false, typeTimer = null, canAdvance = false;
+var lastPortraits = [], lastPortraitKey = '__init__';
+var titleHideTimer = null, titleActive = false, pendingAfterTitle = null;
+
+function showScreen(id){
+  var arr = document.querySelectorAll('.screen');
+  for(var i = 0; i < arr.length; i++) arr[i].classList.toggle('active', arr[i].id === id);
+}
+
+function parsePosToken(tok){
+  var t = String(tok || '').trim().toLowerCase();
+  if(t === '左' || t === 'left') return 'left';
+  if(t === '右' || t === 'right') return 'right';
+  if(t === '中' || t === 'center') return 'center';
+  return '';
+}
+
+function parseReplayLines(text, defaultSpeaker){
+  var rawLines = String(text || '').replace(/\r\n/g, '\n').split('\n');
+  var lines = [];
+  var pendingDirectives = [];
+  for(var i = 0; i < rawLines.length; i++){
+    var rest = rawLines[i].trim();
+    if(!rest) continue;
+    var directives = [];
+    while(true){
+      var m = rest.match(/^\s*\[立绘[:：]([^\]]+)\]\s*/);
+      if(m){ directives.push(m[1].trim()); rest = rest.slice(m[0].length); continue; }
+      m = rest.match(/^\s*\[(清立绘|无立绘|清空立绘)\]\s*/);
+      if(m){ directives.push('清空'); rest = rest.slice(m[0].length); continue; }
+      break;
+    }
+    rest = rest.trim();
+    if(!rest){ if(directives.length) pendingDirectives = pendingDirectives.concat(directives); continue; }
+    var allDirectives = pendingDirectives.concat(directives);
+    pendingDirectives = [];
+    var speaker = (defaultSpeaker || '').trim();
+    var speakerPos = '';
+    var content = rest;
+    var mm = rest.match(/^([^：:@\n]{1,24})(?:@(左|中|右|left|center|right))?[：:]\s*([\s\S]*)$/);
+    if(mm){ speaker = mm[1].trim(); speakerPos = parsePosToken(mm[2]); content = mm[3]; }
+    lines.push({ speaker: speaker, speakerPos: speakerPos, content: content, directives: allDirectives });
+  }
+  if(!lines.length){ lines.push({ speaker: (defaultSpeaker || '').trim(), speakerPos: '', content: '', directives: [] }); }
+  return lines;
+}
+
+function getCharById(id){
+  var arr = DATA.characters || [];
+  for(var i = 0; i < arr.length; i++) if(arr[i].id === id) return arr[i];
+  return null;
+}
+function getCharByName(name){
+  var s = String(name || '').trim();
+  if(!s) return null;
+  var arr = DATA.characters || [];
+  for(var i = 0; i < arr.length; i++) if((arr[i].name || '').trim() === s) return arr[i];
+  for(var j = 0; j < arr.length; j++) if(arr[j].id === s) return arr[j];
+  return null;
+}
+function parsePortraitToken(token){
+  var raw = String(token || '').trim();
+  if(!raw) return null;
+  var low = raw.toLowerCase();
+  if(low === '清空' || low === '无' || low === 'none' || low === '0' || low === 'clear') return { clear: true };
+  var name = raw, pos = '';
+  var idx = raw.lastIndexOf('@');
+  if(idx > 0){
+    var p = parsePosToken(raw.slice(idx + 1));
+    if(p){ pos = p; name = raw.slice(0, idx).trim(); }
+  }
+  if(!name) return null;
+  return { name: name, pos: pos };
+}
+function resolvePortraitsForLine(item, prevPortraits){
+  var direct = item.directives || [];
+  if(direct.length){
+    var clearAll = false;
+    var list = [];
+    for(var i = 0; i < direct.length; i++){
+      var p = parsePortraitToken(direct[i]);
+      if(!p) continue;
+      if(p.clear){ clearAll = true; continue; }
+      var ch = getCharByName(p.name);
+      var img = '', defaultPos = 'center', scale = 1;
+      if(ch){ img = ch.img || ''; defaultPos = ch.pos || 'center'; scale = ch.scale || 1; }
+      else if(/^(https?:|data:|blob:|\/\/)/i.test(p.name)){ img = p.name; }
+      if(!img) continue;
+      list.push({ img: img, pos: p.pos || defaultPos || 'center', scale: scale });
+    }
+    if(list.length) return list;
+    if(clearAll) return [];
+  }
+  if(DATA.autoSwitchPortrait !== false && item.speaker){
+    var ch2 = getCharByName(item.speaker);
+    if(ch2 && ch2.img){
+      return [{ img: ch2.img, pos: item.speakerPos || ch2.pos || 'center', scale: ch2.scale || 1 }];
+    }
+  }
+  return prevPortraits || [];
+}
+function addPortraitEl(src, pos, scale){
+  var d = document.createElement('div');
+  d.className = 'portrait pos-' + (pos || 'center');
+  if(scale && scale !== 1) d.style.setProperty('--p-char', scale);
+  var img = document.createElement('img');
+  img.src = src; img.alt = '';
+  img.onerror = function(){ d.style.display = 'none'; };
+  d.appendChild(img);
+  portraitLayer.appendChild(d);
+}
+function renderPortraitList(list, force){
+  portraitLayer.style.setProperty('--p-global', DATA.portraitScale || 1);
+  var key = (list || []).map(function(p){
+    return (p.pos || 'center') + '|' + (p.img || '') + '|' + (p.scale || 1);
+  }).join(';;');
+  if(!force && key === lastPortraitKey) return;
+  lastPortraitKey = key;
+  portraitLayer.innerHTML = '';
+  (list || []).forEach(function(p){
+    if(p && p.img) addPortraitEl(p.img, p.pos || 'center', p.scale || 1);
+  });
+}
+
+/* BGM */
+var bgmPlaylist = [], bgmIndex = 0, bgmMode = 'seq', bgmKey = '', bgmAdvancing = false;
+bgmAudio.volume = 0.7;
+$('#bgmVol').addEventListener('input', function(e){ bgmAudio.volume = parseFloat(e.target.value); });
+btnBgmToggle.addEventListener('click', function(){
+  if(!bgmPlaylist.length || !bgmAudio.src) return;
+  if(bgmAudio.paused){
+    bgmAudio.play().then(function(){ btnBgmToggle.textContent = '❚❚'; }).catch(function(){});
+  } else {
+    bgmAudio.pause();
+    btnBgmToggle.textContent = '▶';
+  }
+});
+$('#btnBgmNext').addEventListener('click', function(){
+  if(bgmPlaylist.length > 1) playBgmIndex(nextBgmIndex(), true);
+});
+function nextBgmIndex(){
+  if(!bgmPlaylist.length) return 0;
+  if(bgmPlaylist.length === 1) return 0;
+  if(bgmMode === 'random'){
+    var n = bgmIndex;
+    while(n === bgmIndex && bgmPlaylist.length > 1){ n = Math.floor(Math.random() * bgmPlaylist.length); }
+    return n;
+  }
+  return (bgmIndex + 1) % bgmPlaylist.length;
+}
+function updateBgmLabel(){
+  if(!bgmPlaylist.length) return;
+  var item = bgmPlaylist[bgmIndex] || {};
+  var nm = item.name ? item.name : ('曲目 ' + (bgmIndex + 1));
+  bgmNameEl.textContent = '♪ ' + nm + ' (' + (bgmIndex + 1) + '/' + bgmPlaylist.length + ')';
+}
+function playBgmIndex(idx, resetSrc){
+  if(!bgmPlaylist.length) return;
+  bgmIndex = idx;
+  bgmAdvancing = false;
+  var item = bgmPlaylist[bgmIndex];
+  if(!item || !item.src){ nextBgmAfterFail(); return; }
+  updateBgmLabel();
+  bgmBar.style.display = 'flex';
+  if(bgmAudio.dataset.src === item.src && !resetSrc){
+    if(bgmAudio.paused){
+      bgmAudio.play().then(function(){ btnBgmToggle.textContent = '❚❚'; }).catch(function(){ btnBgmToggle.textContent = '▶'; });
+    }
+    return;
+  }
+  bgmAudio.src = item.src;
+  bgmAudio.dataset.src = item.src;
+  bgmAudio.loop = (bgmPlaylist.length === 1);
+  bgmAudio.play().then(function(){ btnBgmToggle.textContent = '❚❚'; }).catch(function(){ btnBgmToggle.textContent = '▶'; });
+}
+function nextBgmAfterFail(){
+  if(bgmPlaylist.length <= 1) return;
+  bgmAdvancing = true;
+  setTimeout(function(){
+    if(!bgmPlaylist.length) return;
+    playBgmIndex(nextBgmIndex(), true);
+  }, 900);
+}
+bgmAudio.addEventListener('ended', function(){
+  if(!bgmPlaylist.length) return;
+  if(bgmPlaylist.length === 1){ bgmAudio.currentTime = 0; bgmAudio.play().catch(function(){}); return; }
+  playBgmIndex(nextBgmIndex(), true);
+});
+bgmAudio.addEventListener('error', function(){
+  if(bgmPlaylist.length > 1 && !bgmAdvancing) nextBgmAfterFail();
+  else if(bgmPlaylist.length === 1) btnBgmToggle.textContent = '▶';
+});
+function setupBgmForNode(n){
+  if(n.bgmOverride === 'mute'){ stopBgm(); return; }
+  var list = [];
+  if(n.bgmOverride === 'custom' && n.bgmCustom){
+    list = [{ name: '场景指定曲目', src: n.bgmCustom }];
+  } else {
+    list = (DATA.bgmList || []).filter(function(x){ return x && x.src; });
+  }
+  if(!list.length){ stopBgm(); return; }
+  var newMode = DATA.bgmMode || 'seq';
+  var newKey = newMode + '|' + list.map(function(x){ return x.src; }).join('||');
+  if(bgmKey === newKey && bgmPlaylist.length === list.length){
+    bgmBar.style.display = 'flex';
+    updateBgmLabel();
+    if(bgmAudio.paused) bgmAudio.play().then(function(){ btnBgmToggle.textContent = '❚❚'; }).catch(function(){});
+    return;
+  }
+  bgmKey = newKey;
+  bgmMode = newMode;
+  bgmPlaylist = list.slice();
+  bgmIndex = (bgmMode === 'random') ? Math.floor(Math.random() * bgmPlaylist.length) : 0;
+  playBgmIndex(bgmIndex, true);
+}
+function stopBgm(){
+  bgmPlaylist = [];
+  bgmKey = '';
+  bgmBar.style.display = 'none';
+  bgmAudio.pause();
+  bgmAudio.removeAttribute('src');
+  bgmAudio.dataset.src = '';
+}
+
+/* 标题弹窗 */
+function showTitleCard(node, onDone){
+  var title = (node.chapterTitle || '').trim();
+  if(!title){ onDone(); return; }
+  clearTimeout(titleHideTimer);
+  titleActive = true;
+  pendingAfterTitle = onDone;
+  var bgUrl = node.chapterBg || DATA.titleCardDefaultBg || node.bg || DATA.defaultBg || '';
+  titleBgEl.style.backgroundImage = bgUrl ? ('url("' + bgUrl + '")') : '';
+  titleMainEl.textContent = title;
+  var sub = (node.chapterSub || '').trim();
+  titleSubEl.textContent = sub;
+  titleSubEl.style.display = sub ? '' : 'none';
+  titleDivider.style.display = sub ? '' : 'none';
+  titleOverlay.classList.remove('hide');
+  titleOverlay.classList.add('show');
+  choicesEl.innerHTML = '';
+  choicesEl.style.display = 'none';
+  hintEl.style.display = 'none';
+  textEl.textContent = '';
+  titleHideTimer = setTimeout(function(){ closeTitleCard(); }, 1600);
+}
+function closeTitleCard(){
+  if(!titleActive) return;
+  titleActive = false;
+  clearTimeout(titleHideTimer);
+  titleOverlay.classList.add('hide');
+  setTimeout(function(){
+    titleOverlay.classList.remove('show', 'hide');
+    var fn = pendingAfterTitle;
+    pendingAfterTitle = null;
+    if(fn) fn();
+  }, 320);
+}
+titleOverlay.addEventListener('click', function(){ closeTitleCard(); });
+
+/* 场景流程 */
+function gotoNode(id){
+  var n = DATA.nodes[id];
+  if(!n) return;
+  curNode = n;
+  canAdvance = false;
+  clearInterval(typeTimer);
+  typing = false;
+  titleActive = false;
+  clearTimeout(titleHideTimer);
+  titleOverlay.classList.remove('show', 'hide');
+
+  var bgUrl = n.bg || DATA.defaultBg || '';
+  if(bgUrl){
+    gameBg.style.backgroundImage = 'url("' + bgUrl + '")';
+    gameBg.style.backgroundColor = 'transparent';
+  } else {
+    gameBg.style.backgroundImage = '';
+    gameBg.style.backgroundColor = '';
+  }
+
+  var scenePortraits = [];
+  (n.cast || []).forEach(function(c){
+    var ch = getCharById(c.charId);
+    if(ch && ch.img) scenePortraits.push({ img: ch.img, pos: c.pos || 'center', scale: ch.scale || 1 });
+  });
+  (n.extraPortraits || []).forEach(function(p){
+    if(p && p.img) scenePortraits.push({ img: p.img, pos: p.pos || 'center', scale: p.scale || 1 });
+  });
+  lastPortraits = scenePortraits;
+  renderPortraitList(scenePortraits, true);
+
+  setupBgmForNode(n);
+
+  curLines = parseReplayLines(n.text || '', n.speaker || '');
+  curLineIdx = 0;
+
+  choicesEl.innerHTML = '';
+  choicesEl.style.display = 'none';
+  hintEl.style.display = 'none';
+  speakerEl.style.display = 'none';
+  textEl.textContent = '';
+
+  showTitleCard(n, function(){
+    if(curNode !== n) return;
+    showCurrentLine();
+  });
+}
+
+function showCurrentLine(){
+  if(!curLines.length) return;
+  var item = curLines[curLineIdx] || { speaker: '', speakerPos: '', content: '', directives: [] };
+  var ps = resolvePortraitsForLine(item, lastPortraits);
+  renderPortraitList(ps, false);
+  lastPortraits = ps;
+  if(item.speaker && item.speaker.trim()){
+    speakerEl.textContent = item.speaker.trim();
+    speakerEl.style.display = '';
+  } else {
+    speakerEl.style.display = 'none';
+  }
+  typeText(item.content || '');
+}
+
+function typeText(text){
+  clearInterval(typeTimer);
+  textEl.textContent = '';
+  typing = true;
+  if(!text){ typing = false; afterLine(); return; }
+  var i = 0;
+  typeTimer = setInterval(function(){
+    textEl.textContent += text[i++];
+    if(i >= text.length){
+      clearInterval(typeTimer);
+      typing = false;
+      afterLine();
+    }
+  }, 36);
+}
+
+function skipTyping(){
+  clearInterval(typeTimer);
+  var item = curLines[curLineIdx] || { content: '' };
+  textEl.textContent = item.content || '';
+  typing = false;
+  afterLine();
+}
+
+function afterLine(){
+  var isLastLine = (curLineIdx >= curLines.length - 1);
+  if(isLastLine && curNode.choices && curNode.choices.length){
+    renderChoices(curNode.choices);
+    hintEl.style.display = 'none';
+    canAdvance = false;
+    return;
+  }
+  choicesEl.style.display = 'none';
+  if(!isLastLine){
+    canAdvance = true;
+    hintEl.textContent = '▼ 点击继续';
+    hintEl.style.display = 'block';
+    return;
+  }
+  if(curNode.next && DATA.nodes[curNode.next]){
+    canAdvance = true;
+    hintEl.textContent = '▼ 点击继续';
+    hintEl.style.display = 'block';
+  } else {
+    canAdvance = false;
+    hintEl.textContent = '— 剧终 —';
+    hintEl.style.display = 'block';
+  }
+}
+
+function renderChoices(choices){
+  choicesEl.style.display = 'flex';
+  choicesEl.innerHTML = '';
+  choices.forEach(function(c, i){
+    var b = document.createElement('button');
+    b.className = 'choice';
+    b.textContent = c.text || '（未命名选项）';
+    b.style.animationDelay = (i * 0.05) + 's';
+    b.addEventListener('click', function(){
+      if(!c.target || !DATA.nodes[c.target]) return;
+      gotoNode(c.target);
+    });
+    choicesEl.appendChild(b);
+  });
+}
+
+$('#dialogue').addEventListener('click', function(){
+  if(titleActive) return;
+  if(!curNode) return;
+  if(typing){ skipTyping(); return; }
+  var isLastLine = (curLineIdx >= curLines.length - 1);
+  if(!isLastLine){ curLineIdx++; showCurrentLine(); return; }
+  if(canAdvance && curNode.next && DATA.nodes[curNode.next]) gotoNode(curNode.next);
+});
+
+document.addEventListener('keydown', function(e){
+  if(!$('#game').classList.contains('active')) return;
+  if(e.key === ' ' || e.key === 'Enter'){
+    e.preventDefault();
+    if(titleActive){ closeTitleCard(); return; }
+    $('#dialogue').click();
+  }
+});
+
+$('#btnBackCover').addEventListener('click', function(){
+  showScreen('cover');
+  stopBgm();
+});
+
+$('#btnStart').addEventListener('click', function(){
+  var startId = DATA.nodes[DATA.start] ? DATA.start : (DATA.order || [])[0];
+  if(!startId) return;
+  showScreen('game');
+  gotoNode(startId);
+});
+
+function renderCover(){
+  $('#coverTitle').textContent = DATA.title || '武林客栈';
+  if(DATA.coverBg){
+    coverEl.classList.add('custom');
+    coverEl.style.backgroundImage = 'url("' + DATA.coverBg + '")';
+  } else {
+    coverEl.classList.remove('custom');
+    coverEl.style.backgroundImage = '';
+  }
+}
+
+renderCover();
+<\/script>
+</body>
+</html>`;
+
+  const blob = new Blob([standalone], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (state.title || '武林客栈') + '.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('已导出可分享游戏 HTML');
+});
+
+/* ==================================================================
+   初始化
+================================================================== */
+load();
+renderCover();
+renderNodeList();
+
+/* 直接进入编辑器入口 */
+$('#btnEdit').addEventListener('click', () => {
+  openEditor();
+});
+
+$('#btnStart').addEventListener('click', () => {
+  startGame('cover');
+});
+
+$('#btnBackCover').addEventListener('click', () => {
+  showScreen(returnTo);
+});
+</script>
+</body>
+</html>
